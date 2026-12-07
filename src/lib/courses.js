@@ -108,10 +108,23 @@ function morceaux(texte) {
   return out;
 }
 
+const PICTOS = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u20e3]/gu;
+
+// Un article déjà dans la liste (ou l'historique) et lu avant un ajout au lexique :
+// s'il correspond maintenant à un seul produit connu, il prend son nom, sa traduction et son rayon.
+export function reconnaitre(a) {
+  if (!a || a.cle) return a;
+  const lus = lireCourses(a.nom);
+  if (lus.length !== 1 || !lus[0].cle || lus[0].detail) return a;
+  const p = lus[0];
+  return { ...a, cle: p.cle, nom: p.nom, ar: p.ar, rayon: p.rayon };
+}
+
 export function lireCourses(texte) {
   const articles = [];
   for (const bout of morceaux(texte)) {
-    const mots = tokens(bout).flatMap((m) => {
+    // Emojis et symboles seuls ne sont pas des articles : « 😭 », « 👍🏽 », « ❤️ ».
+    const mots = tokens(bout.replace(PICTOS, ' ')).filter((m) => /[\p{L}\p{N}]/u.test(m)).flatMap((m) => {
       // « 2kg » ok ; « 2khobz » → « 2 » + « khobz »
       const x = m.match(/^(\d+(?:[.,]\d+)?)([a-z؀-ۿ]{3,})$/);
       if (x && !UNITES[x[2]] && !VIDES.has(m) && !chercherProduit(m) && chercherProduit(x[2])) return [x[1], x[2]];

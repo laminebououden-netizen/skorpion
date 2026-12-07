@@ -1,12 +1,12 @@
 // Écrans de Scorpion V1 : Lqadya (liste de courses), Masrouf (dépenses), Réglages, Signaler (retours).
-import { lireCourses, setProduitsPerso } from './lib/courses.js';
+import { lireCourses, setProduitsPerso, reconnaitre } from './lib/courses.js';
 import { RAYONS } from './lib/lexique.js';
 import { lireOperations } from './lib/operations.js';
 import { CATEGORIES, CATEGORIE, categoriser, apprendre, recategoriser, resumeParCategorie } from './lib/categories.js';
 import { creerStore, exporter, importer, etatVide } from './lib/store.js';
 import { creerObservateur, resumerConstat, texteConstat, rapportRetour, appareilCourt, duree, TYPES_RETOUR, ECRANS, TAILLE_MAX_DESCRIPTION } from './lib/observateur.js';
 
-const VERSION_APPLI = '1.1';
+const VERSION_APPLI = '1.2';
 
 function stockageDisponible() {
   try {
@@ -30,6 +30,23 @@ let confirmerEffacement = false;
 let ecranAvantRetour = 'courses';
 let retour = { type: 'bug', ecran: 'courses', description: '', joindre: true, rapport: null };
 setProduitsPerso(etat.produitsPerso);
+reconnaitreListe();
+
+// Après un ajout au lexique, les articles déjà notés sans rayon sont reconnus à leur tour.
+function reconnaitreListe() {
+  let change = false;
+  etat.articles = etat.articles.map((a) => { const r = reconnaitre(a); if (r !== a) change = true; return r; });
+  for (const [k, h] of Object.entries(etat.historique)) {
+    if (h.cle) continue;
+    const r = reconnaitre(h);
+    if (r === h) continue;
+    delete etat.historique[k];
+    const ex = etat.historique[r.cle];
+    etat.historique[r.cle] = ex ? { ...ex, n: ex.n + h.n } : { n: h.n, nom: r.nom, cle: r.cle, rayon: r.rayon, ar: r.ar };
+    change = true;
+  }
+  if (change) store.sauver(etat);
+}
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

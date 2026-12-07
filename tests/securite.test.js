@@ -59,3 +59,9 @@ test('données locales abîmées : on repart à vide sans planter', () => {
   assert.deepEqual(migrer('n’importe quoi').articles, []);
   assert.deepEqual(migrer([1, 2]).operations, []);
 });
+
+test('un emoji seul gardé par une ancienne version disparaît de la liste et des suggestions', () => {
+  const e = migrer({ articles: [{ id: 'a', nom: '😭' }, { id: 'b', nom: 'Pain' }], historique: { '😭': { n: 1, nom: '😭' }, pain: { n: 2, nom: 'Pain', cle: 'pain' } } });
+  assert.deepEqual(e.articles.map((a) => a.nom), ['Pain']);
+  assert.deepEqual(Object.keys(e.historique), ['pain']);
+});

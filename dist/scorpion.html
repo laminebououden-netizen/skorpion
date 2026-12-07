@@ -202,7 +202,7 @@ const P = [
   ['farine', 'Farine', 'فرينة', 'epicerie', 'farina', 'frina', 'farine', 'فرينة', 'دقيق', 'dgig'],
   ['semoule', 'Semoule', 'سميد', 'epicerie', 'smid', 'semid', 'semoule', 'سميد', 'سميدة'],
   ['couscous', 'Couscous', 'كسكسي', 'epicerie', 'kosksi', 'kesksou', 'couscous', 'كسكسي', 'طعام', 'ta3am'],
-  ['pates', 'Pâtes', 'عجائن', 'epicerie', 'pâtes', 'pates', 'spaghetti', 'spagetti', 'makarona', 'مقرونة', 'معكرونة', 'لعجائن', 'tlitli', 'تليتلي', 'vermicelle', 'chorba frik'],
+  ['pates', 'Pâtes', 'عجائن', 'epicerie', 'pâtes', 'pates', 'spaghetti', 'spaghettis', 'spagetti', 'tagliatelle', 'tagliatelles', 'penne', 'coquillettes', 'macaroni', 'macaronis', 'lasagne', 'lasagnes', 'nouilles', 'torsades', 'makarona', 'مقرونة', 'معكرونة', 'لعجائن', 'tlitli', 'تليتلي', 'vermicelle', 'chorba frik'],
   ['riz', 'Riz', 'روز', 'epicerie', 'riz', 'rouz', 'roz', 'روز', 'أرز', 'رز'],
   ['lentilles', 'Lentilles', 'عدس', 'epicerie', 'adas', '3des', '3das', 'lentilles', 'عدس'],
   ['haricots', 'Haricots blancs', 'لوبيا', 'epicerie', 'loubia', 'lobia', 'haricot', 'haricots', 'لوبيا'],
@@ -218,12 +218,13 @@ const P = [
   ['biscuits', 'Biscuits', 'بيسكوي', 'epicerie', 'biscuit', 'biscuits', 'gateau', 'gâteau', 'بيسكوي', 'حلوة', 'bimo', 'galette'],
   ['dattes', 'Dattes', 'تمر', 'epicerie', 'tmer', 'tmar', 'dattes', 'deglet nour', 'تمر'],
   ['olives', 'Olives', 'زيتون', 'epicerie', 'zitoun', 'zaytoun', 'olives', 'olive', 'زيتون'],
-  ['thon', 'Thon', 'تون', 'epicerie', 'thon', 'تون'],
+  ['thon', 'Thon', 'تون', 'epicerie', 'thon', 'thons', 'تون', 'تن'],
   ['mayonnaise', 'Mayonnaise', 'مايونيز', 'epicerie', 'mayonnaise', 'mayo', 'مايونيز', 'ketchup', 'harissa', 'هريسة'],
+  ['moutarde', 'Moutarde', 'خردل', 'epicerie', 'moutarde', 'moutard', 'mostarda', 'خردل', 'موتارد'],
   ['levure', 'Levure', 'خميرة', 'epicerie', 'levure', 'khmira', 'خميرة'],
   ['vinaigre', 'Vinaigre', 'خل', 'epicerie', 'vinaigre', 'khal', 'خل'],
-  ['tomates', 'Tomates', 'طماطم', 'legumes', 'tomate', 'tomates', 'tmatem', '6ma6em', 'طماطم', 'طماطيش', 'tomatich'],
-  ['pommes_de_terre', 'Pommes de terre', 'بطاطا', 'legumes', 'batata', 'btata', 'pomme de terre', 'pommes de terre', 'patate', 'بطاطا', 'بطاطة'],
+  ['tomates', 'Tomates', 'طماطم', 'legumes', 'tomate', 'tomates', 'tmatem', 'tomatem', '6ma6em', 'طماطم', 'طماطيم', 'طماطيش', 'tomatich'],
+  ['pommes_de_terre', 'Pommes de terre', 'بطاطا', 'legumes', 'batata', 'btata', 'pomme de terre', 'pommes de terre', 'patate', 'patates', 'بطاطا', 'باطاطا', 'بطاطة', 'بطاطس'],
   ['oignons', 'Oignons', 'بصل', 'legumes', 'bsel', 'basal', 'oignon', 'oignons', 'بصل'],
   ['ail', 'Ail', 'ثوم', 'legumes', 'thoum', 'toum', 'ail', 'ثوم'],
   ['carottes', 'Carottes', 'زرودية', 'legumes', 'zroudiya', 'zrodia', 'carotte', 'carottes', 'زرودية', 'جزر'],
@@ -232,15 +233,18 @@ const P = [
   ['piments', 'Piments', 'فلفل حار', 'legumes', 'piment', 'piments', 'felfel har', 'فلفل حار'],
   ['salade', 'Salade', 'شلاضة', 'legumes', 'salade', 'chlada', 'شلاضة', 'خص'],
   ['persil', 'Persil', 'معدنوس', 'legumes', 'persil', 'ma3dnous', 'maadnous', 'معدنوس', 'معدنوس', 'kosbor', 'كسبر', 'coriandre'],
+  ['menthe', 'Menthe', 'نعناع', 'legumes', 'menthe', 'menthe fraiche', 'menthe fraîche', 'na3na3', 'naanaa', 'nanaa', 'نعناع', 'نعنع'],
   ['citrons', 'Citrons', 'ليم', 'legumes', 'citron', 'citrons', 'lim', 'ليم', 'ليمون'],
   ['pommes', 'Pommes', 'تفاح', 'legumes', 'tefa7', 'teffah', 'pomme', 'pommes', 'تفاح'],
   ['bananes', 'Bananes', 'بنان', 'legumes', 'banane', 'bananes', 'banan', 'موز', 'بنان', 'mouz'],
   ['oranges', 'Oranges', 'شينة', 'legumes', 'china', 'china', 'orange', 'oranges', 'شينة', 'برتقال'],
   ['fruits', 'Fruits', 'فاكية', 'legumes', 'fakya', 'fakia', 'fruits', 'فاكية', 'فاكهة'],
   ['legumes', 'Légumes', 'خضرة', 'legumes', 'khodra', 'khedra', 'légumes', 'legumes', 'خضرة', 'خضرا'],
-  ['poulet', 'Poulet', 'دجاج', 'viande', 'djaj', 'dejaj', 'poulet', 'دجاج', 'جاج', 'escalope', 'cuisse'],
+  ['poulet', 'Poulet', 'دجاج', 'viande', 'djaj', 'dejaj', 'poulet', 'دجاج', 'جاج', 'cuisse', 'cuisses'],
+  ['escalope', 'Escalope', 'سكالوب', 'viande', 'escalope', 'escalopes', 'escalope de poulet', 'escalope de dinde', 'skalop', 'eskalop', 'sklop', 'سكالوب', 'اسكالوب', 'إسكالوب'],
   ['viande', 'Viande', 'لحم', 'viande', 'l7am', 'lham', 'laham', 'viande', 'لحم', 'هبرة', 'hbra', 'kefta', 'كفتة', 'viande hachée'],
-  ['merguez', 'Merguez', 'مرقاز', 'viande', 'merguez', 'mergaz', 'مرقاز', 'cachir', 'كاشير'],
+  ['merguez', 'Merguez', 'مرقاز', 'viande', 'merguez', 'mergaz', 'مرقاز'],
+  ['charcuterie', 'Charcuterie', 'كاشير', 'viande', 'cachir', 'cacher', 'كاشير', 'dinde fumee', 'dinde fumée', 'jambon de dinde', 'salami', 'pate de volaille', 'pâté de volaille'],
   ['poisson', 'Poisson', 'حوت', 'viande', 'hout', '7out', 'poisson', 'حوت', 'sardine', 'sardines', 'sardina', 'سردين'],
   ['eau', 'Eau', 'ما', 'boissons', 'eau', 'lma', 'el ma', 'الما', 'ماء', 'saida', 'ifri', 'lalla khedidja', 'guedila'],
   ['limonade', 'Limonade, soda', 'قازوز', 'boissons', 'gazouz', 'gazoz', 'limonade', 'soda', 'coca', 'hamoud', 'selecto', 'قازوز', 'كوكا'],
@@ -608,10 +612,23 @@ function morceaux(texte) {
   return out;
 }
 
+const PICTOS = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u20e3]/gu;
+
+// Un article déjà dans la liste (ou l'historique) et lu avant un ajout au lexique :
+// s'il correspond maintenant à un seul produit connu, il prend son nom, sa traduction et son rayon.
+function reconnaitre(a) {
+  if (!a || a.cle) return a;
+  const lus = lireCourses(a.nom);
+  if (lus.length !== 1 || !lus[0].cle || lus[0].detail) return a;
+  const p = lus[0];
+  return { ...a, cle: p.cle, nom: p.nom, ar: p.ar, rayon: p.rayon };
+}
+
 function lireCourses(texte) {
   const articles = [];
   for (const bout of morceaux(texte)) {
-    const mots = tokens(bout).flatMap((m) => {
+    // Emojis et symboles seuls ne sont pas des articles : « 😭 », « 👍🏽 », « ❤️ ».
+    const mots = tokens(bout.replace(PICTOS, ' ')).filter((m) => /[\p{L}\p{N}]/u.test(m)).flatMap((m) => {
       // « 2kg » ok ; « 2khobz » → « 2 » + « khobz »
       const x = m.match(/^(\d+(?:[.,]\d+)?)([a-z؀-ۿ]{3,})$/);
       if (x && !UNITES[x[2]] && !VIDES.has(m) && !chercherProduit(m) && chercherProduit(x[2])) return [x[1], x[2]];
@@ -809,6 +826,7 @@ const liste = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 const objet = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const cat = (v) => (typeof v === 'string' && Object.hasOwn(CATEGORIE, v) ? v : 'autres');
 const rayon = (v) => (typeof v === 'string' && Object.hasOwn(RAYONS, v) ? v : 'autre');
+const aDesLettres = (s) => /[\p{L}\p{N}]/u.test(s); // un emoji seul n'est pas un article
 let compteur = 0;
 const idSur = (v) => (typeof v === 'string' && /^[a-z0-9]{1,40}$/.test(v) ? v : 'r' + Date.now().toString(36) + (compteur++).toString(36));
 
@@ -851,14 +869,14 @@ function migrer(etat) {
   for (const [k, h] of Object.entries(objet(etat.historique)).slice(0, LIMITES.articles)) {
     const a = article({ ...objet(h), id: 'h' });
     const n = nombre(objet(h).n);
-    if (n != null && n > 0) historique[texte(k, 100)] = { n, nom: a.nom, cle: a.cle, rayon: a.rayon, ar: a.ar };
+    if (n != null && n > 0 && aDesLettres(a.nom)) historique[texte(k, 100)] = { n, nom: a.nom, cle: a.cle, rayon: a.rayon, ar: a.ar };
   }
   const memoire = objet(etat.memoire);
   const appris = sansProto({});
   for (const [k, v] of Object.entries(objet(memoire.appris)).slice(0, LIMITES.operations)) appris[texte(k)] = cat(v);
   return {
     version: VERSION_DONNEES,
-    articles: liste(etat.articles, LIMITES.articles).map(article),
+    articles: liste(etat.articles, LIMITES.articles).map(article).filter((a) => aDesLettres(a.nom)),
     historique,
     operations: liste(etat.operations, LIMITES.operations).map(operation).filter(Boolean),
     memoire: {
@@ -1266,7 +1284,7 @@ function rapportRetour({ type, ecran, description, constat, appareil, date, vers
 // ---- app.js
 // Écrans de Scorpion V1 : Lqadya (liste de courses), Masrouf (dépenses), Réglages, Signaler (retours).
 
-const VERSION_APPLI = '1.1';
+const VERSION_APPLI = '1.2';
 
 function stockageDisponible() {
   try {
@@ -1290,6 +1308,23 @@ let confirmerEffacement = false;
 let ecranAvantRetour = 'courses';
 let retour = { type: 'bug', ecran: 'courses', description: '', joindre: true, rapport: null };
 setProduitsPerso(etat.produitsPerso);
+reconnaitreListe();
+
+// Après un ajout au lexique, les articles déjà notés sans rayon sont reconnus à leur tour.
+function reconnaitreListe() {
+  let change = false;
+  etat.articles = etat.articles.map((a) => { const r = reconnaitre(a); if (r !== a) change = true; return r; });
+  for (const [k, h] of Object.entries(etat.historique)) {
+    if (h.cle) continue;
+    const r = reconnaitre(h);
+    if (r === h) continue;
+    delete etat.historique[k];
+    const ex = etat.historique[r.cle];
+    etat.historique[r.cle] = ex ? { ...ex, n: ex.n + h.n } : { n: h.n, nom: r.nom, cle: r.cle, rayon: r.rayon, ar: r.ar };
+    change = true;
+  }
+  if (change) store.sauver(etat);
+}
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

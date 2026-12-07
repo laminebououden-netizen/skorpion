@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lireCourses } from '../src/lib/courses.js';
+import { lireCourses, reconnaitre } from '../src/lib/courses.js';
 
 const noms = (t) => lireCourses(t).map((a) => a.nom);
 const resume = (t) => lireCourses(t).map((a) => [a.nom, a.qte ?? null, a.unite ?? null]);
@@ -37,4 +37,35 @@ test('produit inconnu gardé tel quel', () => {
 });
 test('précision gardée avec le produit', () => {
   assert.equal(lireCourses('khobz frais')[0].detail, 'frais');
+});
+
+test('essai réel du 7 déc. : texte partagé avec emoji et mots arabes', () => {
+  assert.deepEqual(
+    lireCourses('Tmatem, باطاطا ،سكالوب،😭, menthe fraîche').map((a) => [a.nom, a.rayon]),
+    [['Tomates', 'legumes'], ['Pommes de terre', 'legumes'], ['Escalope', 'viande'], ['Menthe', 'legumes']],
+  );
+});
+
+test('emojis seuls ignorés, emoji collé à un mot retiré', () => {
+  assert.deepEqual(lireCourses('😭'), []);
+  assert.deepEqual(lireCourses('👍🏽, ❤️ , 🙏'), []);
+  assert.deepEqual(noms('khobz😭 w hlib 👍'), ['Pain', 'Lait']);
+});
+
+test('produits courants ajoutés au lexique', () => {
+  assert.deepEqual(noms('tagliatelles, spaghettis, penne'), ['Pâtes', 'Pâtes', 'Pâtes']);
+  assert.deepEqual(noms('moutarde, خردل'), ['Moutarde', 'Moutarde']);
+  assert.deepEqual(noms('escalope, سكالوب, اسكالوب'), ['Escalope', 'Escalope', 'Escalope']);
+  assert.deepEqual(noms('نعناع, na3na3'), ['Menthe', 'Menthe']);
+  assert.deepEqual(noms('thons, dinde fumée, cachir'), ['Thon', 'Charcuterie', 'Charcuterie']);
+  assert.deepEqual(noms('بطاطس, طماطيم'), ['Pommes de terre', 'Tomates']);
+});
+
+test('un article noté avant l’ajout au lexique est reconnu ensuite', () => {
+  const a = reconnaitre({ id: 'x', cle: null, nom: 'moutarde', rayon: 'autre', qte: 2, pris: false });
+  assert.equal(a.cle, 'moutarde');
+  assert.equal(a.rayon, 'epicerie');
+  assert.equal(a.qte, 2);
+  const inconnu = { id: 'y', cle: null, nom: 'fond delice', rayon: 'autre' };
+  assert.equal(reconnaitre(inconnu), inconnu);
 });
