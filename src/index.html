@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f3d2b">
+<title>Scorpion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="haut">
+  <div class="marque"><span class="logo" aria-hidden="true">🦂</span> Scorpion</div>
+  <div class="prive" title="Rien n'est envoyé : ni à une banque, ni à un serveur.">🔒 Tout reste sur ce téléphone</div>
+</header>
+<main id="app"></main>
+<nav class="onglets" role="tablist">
+  <button role="tab" data-onglet="courses"><span>🛒</span>Lqadya</button>
+  <button role="tab" data-onglet="depenses"><span>📊</span>Masrouf</button>
+  <button role="tab" data-onglet="reglages"><span>⚙️</span>Réglages</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

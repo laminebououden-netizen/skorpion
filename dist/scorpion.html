@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f3d2b">
+<title>Scorpion</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%231f3d2b%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22340%22%20font-size%3D%22280%22%20text-anchor%3D%22middle%22%3E%F0%9F%A6%82%3C%2Ftext%3E%3C%2Fsvg%3E%0A" type="image/svg+xml">
+<style>
+:root {
+  --fond: #f6f4ee; --carte: #fff; --texte: #1d2420; --doux: #5f6b64; --ligne: #e3e0d6;
+  --accent: #1f3d2b; --accent2: #c8a24a; --rouge: #b42318; --vert: #1e7a46;
+  --rayon: 14px; font-size: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif; background: var(--fond); color: var(--texte); padding-bottom: 80px; }
+.haut { position: sticky; top: 0; z-index: 5; background: var(--accent); color: #fff; padding: 12px 16px calc(10px); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.marque { font-weight: 700; font-size: 1.2rem; letter-spacing: .3px; }
+.prive { font-size: .75rem; opacity: .9; text-align: right; }
+main { max-width: 640px; margin: 0 auto; padding: 12px; }
+h2 { font-size: 1.15rem; margin: 6px 0 10px; }
+h3 { font-size: 1rem; margin: 18px 0 8px; color: var(--doux); display: flex; align-items: center; gap: 6px; }
+.carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 12px; margin-bottom: 12px; }
+textarea, input, select { font: inherit; width: 100%; border: 1px solid var(--ligne); border-radius: 10px; padding: 10px; background: #fff; color: inherit; }
+textarea { min-height: 64px; resize: vertical; }
+button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; min-height: 44px; }
+button.second { background: #ebe7da; color: var(--texte); }
+button.lien { background: none; color: var(--doux); padding: 6px; min-height: 0; font-weight: 400; text-decoration: underline; }
+button.danger { background: var(--rouge); }
+.rangee { display: flex; gap: 8px; align-items: center; }
+.rangee > * { flex: 1; }
+.rangee > button { flex: 0 0 auto; }
+.aide { font-size: .85rem; color: var(--doux); margin: 6px 0 0; }
+.puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.puce { background: #ebe7da; color: var(--texte); border-radius: 999px; padding: 6px 12px; min-height: 36px; font-weight: 500; }
+ul.liste { list-style: none; margin: 0; padding: 0; }
+ul.liste li { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--ligne); }
+ul.liste li:last-child { border-bottom: 0; }
+ul.liste li.pris .nom { text-decoration: line-through; color: var(--doux); }
+.case { width: 26px; height: 26px; flex: 0 0 26px; accent-color: var(--accent); }
+.nom { flex: 1; min-width: 0; }
+.nom small { display: block; color: var(--doux); font-size: .8rem; }
+.qte { background: #f1ead3; border-radius: 8px; padding: 2px 8px; font-size: .85rem; white-space: nowrap; }
+.suppr { background: none; color: var(--doux); padding: 4px 8px; min-height: 36px; font-size: 1.2rem; }
+.vide { text-align: center; color: var(--doux); padding: 18px 8px; }
+.totaux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.total { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 12px; }
+.total b { display: block; font-size: 1.3rem; margin-top: 4px; }
+.total.sortie b { color: var(--rouge); }
+.total.entree b { color: var(--vert); }
+.barre { margin: 8px 0; }
+.barre .etiq { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 4px; }
+.barre .fond { height: 10px; background: #eee9da; border-radius: 6px; overflow: hidden; }
+.barre .plein { height: 100%; border-radius: 6px; }
+.op { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 2px; border-bottom: 1px solid var(--ligne); }
+.op:last-child { border-bottom: 0; }
+.op .lib { font-weight: 500; overflow-wrap: anywhere; }
+.op .date { font-size: .8rem; color: var(--doux); }
+.op .mt { text-align: right; font-weight: 700; white-space: nowrap; }
+.op .mt.neg { color: var(--rouge); }
+.op .mt.pos { color: var(--vert); }
+.op select { padding: 6px; font-size: .9rem; }
+.op .actions { display: flex; gap: 6px; align-items: center; }
+.bandeau { background: #fff7e0; border: 1px solid var(--accent2); border-radius: var(--rayon); padding: 12px; margin-bottom: 12px; }
+.bandeau p { margin: 0 0 8px; overflow-wrap: anywhere; }
+details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.onglets { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--ligne); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+.onglets button { flex: 1; background: none; color: var(--doux); border-radius: 0; display: flex; flex-direction: column; align-items: center; font-size: .8rem; padding: 6px 0 8px; min-height: 58px; }
+.onglets button span { font-size: 1.3rem; }
+.onglets button[aria-selected="true"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 3px 0 var(--accent); }
+#toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px); background: #1d2420; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; z-index: 10; font-size: .9rem; }
+#toast.vu { opacity: 1; transform: translateX(-50%); }
+[dir="auto"] { unicode-bidi: plaintext; }
+</style>
+</head>
+<body>
+<header class="haut">
+  <div class="marque"><span class="logo" aria-hidden="true">🦂</span> Scorpion</div>
+  <div class="prive" title="Rien n'est envoyé : ni à une banque, ni à un serveur.">🔒 Tout reste sur ce téléphone</div>
+</header>
+<main id="app"></main>
+<nav class="onglets" role="tablist">
+  <button role="tab" data-onglet="courses"><span>🛒</span>Lqadya</button>
+  <button role="tab" data-onglet="depenses"><span>📊</span>Masrouf</button>
+  <button role="tab" data-onglet="reglages"><span>⚙️</span>Réglages</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+window.SCORPION_FICHIER_UNIQUE = true;
+// ---- lib/normalize.js
+// Normalisation du texte mélangé darija / français / arabe (lettres arabes et latines).
+// Sert à comparer des mots, jamais à afficher : on garde toujours le texte de l'utilisateur.
+
+const ARABIC_DIGITS = /[٠-٩۰-۹]/g;
+
+function toLatinDigits(s) {
+  return String(s ?? '').replace(ARABIC_DIGITS, (d) => {
+    const c = d.charCodeAt(0);
+    return String(c >= 0x06f0 ? c - 0x06f0 : c - 0x0660);
+  });
+}
+
+function normalize(s) {
+  return toLatinDigits(s)
+    .replace(/ | /g, ' ')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '') // accents latins
+    .replace(/[ً-ٰٟـ]/g, '') // tachkil et tatweel
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/،/g, ',')
+    .replace(/؛/g, ';')
+    .replace(/؟/g, '?')
+    .replace(/[’`]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isArabicWord(w) {
+  return /[؀-ۿ]/.test(w);
+}
+
+// Squelette d'un mot latin (arabizi ou français) : sans voyelles ni lettres doublées.
+// « khobz », « khoubz », « 5obz » donnent le même squelette.
+function skeleton(word) {
+  let w = normalize(word);
+  if (isArabicWord(w)) {
+    return w.replace(/^ال(?=..)/, '').replace(/[اوي]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  w = w
+    .replace(/kh/g, '5')
+    .replace(/gh/g, '8')
+    .replace(/ch|sh/g, 'c')
+    .replace(/dj/g, 'j')
+    .replace(/q/g, '9')
+    .replace(/[aeiouyh'37]/g, '')
+    .replace(/(.)\1+/g, '$1');
+  return w;
+}
+
+function tokens(s) {
+  return normalize(s)
+    .split(/[\s"«»()\[\]{}!?.:]+/)
+    .filter(Boolean);
+}
+
+// ---- lib/lexique.js
+// Lexique des produits courants en Algérie : mots en darija (lettres arabes et latines),
+// en français et en arabe. Chaque produit a un nom affiché en français et en arabe.
+// Ajouter un produit : une ligne de plus ; les variantes d'écriture proches sont reconnues seules.
+
+const RAYONS = {
+  pain: { fr: 'Pain et viennoiserie', ar: 'خبز', icon: '🥖' },
+  laitier: { fr: 'Lait, œufs, fromage', ar: 'حليب و جبن', icon: '🥛' },
+  epicerie: { fr: 'Épicerie', ar: 'مواد غذائية', icon: '🫙' },
+  legumes: { fr: 'Fruits et légumes', ar: 'خضرة و فاكية', icon: '🥕' },
+  viande: { fr: 'Viande et poisson', ar: 'لحم و حوت', icon: '🍗' },
+  boissons: { fr: 'Boissons', ar: 'مشروبات', icon: '🧃' },
+  bebe: { fr: 'Bébé', ar: 'بيبي', icon: '🍼' },
+  hygiene: { fr: 'Hygiène', ar: 'نظافة', icon: '🧴' },
+  menage: { fr: 'Ménage', ar: 'تنظيف الدار', icon: '🧽' },
+  autre: { fr: 'Autres', ar: 'حوايج أخرين', icon: '🛒' },
+};
+
+// [clé, nom français, nom arabe, rayon, variantes...]
+const P = [
+  ['pain', 'Pain', 'خبز', 'pain', 'khobz', 'khubz', 'kesra', 'كسرة', 'baguette', 'pain', 'خبز', 'ركاك'],
+  ['matlou3', 'Matlou3', 'مطلوع', 'pain', 'matlou3', 'matlouh', 'مطلوع'],
+  ['croissant', 'Croissants', 'كرواسون', 'pain', 'croissant', 'kroissan', 'كرواسون'],
+  ['lait', 'Lait', 'حليب', 'laitier', 'hlib', 'halib', '7lib', '7leb', 'hleb', 'lait', 'حليب', 'lben', 'sachet de lait', 'ساشي حليب'],
+  ['lben', 'Lben', 'لبن', 'laitier', 'lben', 'leben', 'لبن', 'raib', 'rayeb', 'رايب'],
+  ['oeufs', 'Œufs', 'بيض', 'laitier', 'bid', 'baid', 'beid', 'oeuf', 'oeufs', 'œufs', 'بيض', 'بيضات'],
+  ['fromage', 'Fromage', 'فرماج', 'laitier', 'fromage', 'formage', 'fermage', 'frmaj', 'فرماج', 'جبن', 'jben', 'portion', 'vache qui rit'],
+  ['yaourt', 'Yaourts', 'ياوورت', 'laitier', 'yaourt', 'yaourts', 'yawourt', 'yogourt', 'danone', 'ياوورت', 'ياغورت'],
+  ['beurre', 'Beurre', 'زبدة', 'laitier', 'beurre', 'zebda', 'zabda', 'زبدة', 'smen', 'سمن', 'margarine'],
+  ['sucre', 'Sucre', 'سكر', 'epicerie', 'sokkar', 'sukkar', 'sucre', 'سكر', 'سكّر'],
+  ['cafe', 'Café', 'قهوة', 'epicerie', 'kahwa', 'qahwa', '9ahwa', 'kahoua', 'café', 'cafe', 'قهوة', 'facto'],
+  ['the', 'Thé', 'أتاي', 'epicerie', 'atay', 'tay', 'thé', 'the', 'أتاي', 'تاي', 'شاي', 'chay'],
+  ['huile', 'Huile', 'زيت', 'epicerie', 'zit', 'zite', 'huile', 'زيت', 'elio', 'safia'],
+  ['farine', 'Farine', 'فرينة', 'epicerie', 'farina', 'frina', 'farine', 'فرينة', 'دقيق', 'dgig'],
+  ['semoule', 'Semoule', 'سميد', 'epicerie', 'smid', 'semid', 'semoule', 'سميد', 'سميدة'],
+  ['couscous', 'Couscous', 'كسكسي', 'epicerie', 'kosksi', 'kesksou', 'couscous', 'كسكسي', 'طعام', 'ta3am'],
+  ['pates', 'Pâtes', 'عجائن', 'epicerie', 'pâtes', 'pates', 'spaghetti', 'spagetti', 'makarona', 'مقرونة', 'معكرونة', 'لعجائن', 'tlitli', 'تليتلي', 'vermicelle', 'chorba frik'],
+  ['riz', 'Riz', 'روز', 'epicerie', 'riz', 'rouz', 'roz', 'روز', 'أرز', 'رز'],
+  ['lentilles', 'Lentilles', 'عدس', 'epicerie', 'adas', '3des', '3das', 'lentilles', 'عدس'],
+  ['haricots', 'Haricots blancs', 'لوبيا', 'epicerie', 'loubia', 'lobia', 'haricot', 'haricots', 'لوبيا'],
+  ['pois', 'Pois chiches', 'حمص', 'epicerie', 'hommos', '7mes', 'hmes', 'pois chiche', 'pois chiches', 'حمص'],
+  ['frik', 'Frik', 'فريك', 'epicerie', 'frik', 'فريك'],
+  ['sel', 'Sel', 'ملح', 'epicerie', 'mel7', 'melh', 'sel', 'ملح'],
+  ['poivre', 'Poivre', 'فلفل كحل', 'epicerie', 'poivre', 'felfel ka7el', 'فلفل كحل'],
+  ['epices', 'Épices', 'توابل', 'epicerie', 'tawabel', 'épices', 'epices', 'توابل', 'ras el hanout', 'cumin', 'kamoun', 'كمون', 'paprika', 'ثوم مرحي'],
+  ['concentre', 'Concentré de tomate', 'طماطم مصبرة', 'epicerie', 'concentré', 'concentre', 'tomate en boite', 'ملوخ', 'بوط طماطم'],
+  ['confiture', 'Confiture', 'كونفيتور', 'epicerie', 'confiture', 'confitur', 'كونفيتور', 'معجون'],
+  ['miel', 'Miel', 'عسل', 'epicerie', 'miel', '3sel', '3assel', 'assel', 'عسل'],
+  ['chocolat', 'Chocolat', 'شكلاط', 'epicerie', 'chocolat', 'chkoulat', 'شكلاط', 'شوكولا', 'nutella', 'نوتيلا'],
+  ['biscuits', 'Biscuits', 'بيسكوي', 'epicerie', 'biscuit', 'biscuits', 'gateau', 'gâteau', 'بيسكوي', 'حلوة', 'bimo', 'galette'],
+  ['dattes', 'Dattes', 'تمر', 'epicerie', 'tmer', 'tmar', 'dattes', 'deglet nour', 'تمر'],
+  ['olives', 'Olives', 'زيتون', 'epicerie', 'zitoun', 'zaytoun', 'olives', 'olive', 'زيتون'],
+  ['thon', 'Thon', 'تون', 'epicerie', 'thon', 'تون'],
+  ['mayonnaise', 'Mayonnaise', 'مايونيز', 'epicerie', 'mayonnaise', 'mayo', 'مايونيز', 'ketchup', 'harissa', 'هريسة'],
+  ['levure', 'Levure', 'خميرة', 'epicerie', 'levure', 'khmira', 'خميرة'],
+  ['vinaigre', 'Vinaigre', 'خل', 'epicerie', 'vinaigre', 'khal', 'خل'],
+  ['tomates', 'Tomates', 'طماطم', 'legumes', 'tomate', 'tomates', 'tmatem', '6ma6em', 'طماطم', 'طماطيش', 'tomatich'],
+  ['pommes_de_terre', 'Pommes de terre', 'بطاطا', 'legumes', 'batata', 'btata', 'pomme de terre', 'pommes de terre', 'patate', 'بطاطا', 'بطاطة'],
+  ['oignons', 'Oignons', 'بصل', 'legumes', 'bsel', 'basal', 'oignon', 'oignons', 'بصل'],
+  ['ail', 'Ail', 'ثوم', 'legumes', 'thoum', 'toum', 'ail', 'ثوم'],
+  ['carottes', 'Carottes', 'زرودية', 'legumes', 'zroudiya', 'zrodia', 'carotte', 'carottes', 'زرودية', 'جزر'],
+  ['courgettes', 'Courgettes', 'قرعة', 'legumes', 'courgette', 'courgettes', 'qar3a', 'kar3a', 'قرعة'],
+  ['poivrons', 'Poivrons', 'فلفل', 'legumes', 'felfel', 'poivron', 'poivrons', 'فلفل'],
+  ['piments', 'Piments', 'فلفل حار', 'legumes', 'piment', 'piments', 'felfel har', 'فلفل حار'],
+  ['salade', 'Salade', 'شلاضة', 'legumes', 'salade', 'chlada', 'شلاضة', 'خص'],
+  ['persil', 'Persil', 'معدنوس', 'legumes', 'persil', 'ma3dnous', 'maadnous', 'معدنوس', 'معدنوس', 'kosbor', 'كسبر', 'coriandre'],
+  ['citrons', 'Citrons', 'ليم', 'legumes', 'citron', 'citrons', 'lim', 'ليم', 'ليمون'],
+  ['pommes', 'Pommes', 'تفاح', 'legumes', 'tefa7', 'teffah', 'pomme', 'pommes', 'تفاح'],
+  ['bananes', 'Bananes', 'بنان', 'legumes', 'banane', 'bananes', 'banan', 'موز', 'بنان', 'mouz'],
+  ['oranges', 'Oranges', 'شينة', 'legumes', 'china', 'china', 'orange', 'oranges', 'شينة', 'برتقال'],
+  ['fruits', 'Fruits', 'فاكية', 'legumes', 'fakya', 'fakia', 'fruits', 'فاكية', 'فاكهة'],
+  ['legumes', 'Légumes', 'خضرة', 'legumes', 'khodra', 'khedra', 'légumes', 'legumes', 'خضرة', 'خضرا'],
+  ['poulet', 'Poulet', 'دجاج', 'viande', 'djaj', 'dejaj', 'poulet', 'دجاج', 'جاج', 'escalope', 'cuisse'],
+  ['viande', 'Viande', 'لحم', 'viande', 'l7am', 'lham', 'laham', 'viande', 'لحم', 'هبرة', 'hbra', 'kefta', 'كفتة', 'viande hachée'],
+  ['merguez', 'Merguez', 'مرقاز', 'viande', 'merguez', 'mergaz', 'مرقاز', 'cachir', 'كاشير'],
+  ['poisson', 'Poisson', 'حوت', 'viande', 'hout', '7out', 'poisson', 'حوت', 'sardine', 'sardines', 'sardina', 'سردين'],
+  ['eau', 'Eau', 'ما', 'boissons', 'eau', 'lma', 'el ma', 'الما', 'ماء', 'saida', 'ifri', 'lalla khedidja', 'guedila'],
+  ['limonade', 'Limonade, soda', 'قازوز', 'boissons', 'gazouz', 'gazoz', 'limonade', 'soda', 'coca', 'hamoud', 'selecto', 'قازوز', 'كوكا'],
+  ['jus', 'Jus', 'جوس', 'boissons', 'jus', 'jous', 'juice', 'عصير', 'جوس', 'rouiba', 'ngaous'],
+  ['couches', 'Couches', 'كوش', 'bebe', 'couche', 'couches', 'kouch', 'couch', 'pampers', 'كوش', 'كوشات', 'حفاظات', 'molfix', 'bimbies'],
+  ['lait_bebe', 'Lait bébé', 'حليب البيبي', 'bebe', 'lait bebe', 'lait bébé', 'lait infantile', 'حليب البيبي', 'guigoz', 'humana'],
+  ['lingettes', 'Lingettes', 'لانجيت', 'bebe', 'lingette', 'lingettes', 'لانجيت', 'منديل مبلل'],
+  ['savon', 'Savon', 'صابون', 'hygiene', 'saboun', 'sabon', 'savon', 'صابون'],
+  ['shampoing', 'Shampoing', 'شامبوان', 'hygiene', 'shampoing', 'shampooing', 'champoing', 'chambwan', 'شامبوان', 'شامبو'],
+  ['dentifrice', 'Dentifrice', 'معجون السنان', 'hygiene', 'dentifrice', 'معجون السنان', 'signal'],
+  ['papier_toilette', 'Papier toilette', 'بابيي', 'hygiene', 'papier toilette', 'papier hygienique', 'papier hygiénique', 'pq', 'بابيي', 'mouchoirs', 'mouchoir', 'كلينكس', 'kleenex'],
+  ['serviettes', 'Serviettes hygiéniques', 'سيرفيات', 'hygiene', 'serviettes hygieniques', 'serviettes hygiéniques', 'always', 'سيرفيات', 'فوط صحية'],
+  ['javel', 'Eau de Javel', 'جافيل', 'menage', 'javel', 'jafel', 'جافيل', 'جافال'],
+  ['lessive', 'Lessive', 'تيد', 'menage', 'lessive', 'tide', 'tid', 'isis', 'ariel', 'omo', 'تيد', 'صابون الماشينة', 'poudre'],
+  ['liquide_vaisselle', 'Liquide vaisselle', 'صابون الماعن', 'menage', 'liquide vaisselle', 'pril', 'صابون الماعن', 'لافيسال'],
+  ['sacs', 'Sacs poubelle', 'شكاير', 'menage', 'sac poubelle', 'sacs poubelle', 'chkayer', 'chkara', 'شكاير', 'شكارة'],
+  ['gaz', 'Bouteille de gaz', 'قارورة غاز', 'menage', 'gaz', 'bouteille de gaz', 'قارورة غاز', 'butane', 'بوطة'],
+];
+
+const PRODUITS = P.map(([key, fr, ar, rayon, ...variantes]) => ({ key, fr, ar, rayon, variantes }));
+
+// ---- lib/operations.js
+// Lecture des opérations Edahabia / BaridiMob collées par l'utilisateur
+// (historique copié depuis BaridiMob, ou texte d'un SMS d'alerte).
+// Aucune forme exacte n'est supposée : on cherche une date et un montant par opération.
+
+const MOIS = {
+  janv: 1, jan: 1, janvier: 1, fevr: 2, fev: 2, fevrier: 2, mars: 3, avr: 4, avril: 4, mai: 5, juin: 6,
+  juil: 7, juillet: 7, aout: 8, sept: 9, sep: 9, septembre: 9, oct: 10, octobre: 10, nov: 11, novembre: 11,
+  dec: 12, decembre: 12, 'févr': 2, 'février': 2, 'août': 8, 'déc': 12, 'décembre': 12,
+  'جانفي': 1, 'فيفري': 2, 'مارس': 3, 'افريل': 4, 'ماي': 5, 'جوان': 6, 'جويليه': 7, 'اوت': 8,
+  'سبتمبر': 9, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12,
+};
+
+const RE_DATE_NUM = /\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b|\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\b/g;
+const RE_DATE_MOIS = new RegExp(
+  `\\b(\\d{1,2})\\s+(${Object.keys(MOIS).sort((a, b) => b.length - a.length).join('|')})\\.?\\s+(\\d{4})\\b`,
+  'gi',
+);
+const RE_HEURE = /\b(\d{1,2})[:h](\d{2})(?::(\d{2}))?\b/g;
+const DEVISE = '(?:da|dzd|dinars?|د\\.?ج|دج|دينار)';
+const RE_MONTANT_DEVISE = new RegExp(
+  `([+\\-−]?\\s?)(\\d{1,3}(?:[ .,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)\\s?${DEVISE}(?![a-z])` +
+    `|${DEVISE}\\s?([+\\-−]?\\s?)(\\d{1,3}(?:[ .,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)`,
+  'gi',
+);
+// Sans devise : montant signé ou avec décimales (« -2 500,00 »).
+const RE_MONTANT_NU = /(^|[\s:])([+\-−]\s?)?(\d{1,3}(?:[ .]\d{3})+[.,]\d{2}|\d+[.,]\d{2}|[+\-−]\s?\d{1,3}(?:[ .]\d{3})+|[+\-−]\s?\d+)(?=\s|$)/g;
+
+const MOTS_SOLDE = /(solde|disponible|nouveau solde|رصيد|الرصيد)\s*[:=]?\s*$/i;
+const MOTS_CREDIT = /\b(versement|verse|virement recu|recu|reception|credit|credite|remboursement|salaire|pension|depot|transfert recu|alimentation|ccp vers carte)\b|ايداع|تحويل وارد|استلام|دفع لصالحكم/;
+const MOTS_DEBIT = /\b(paiement|achat|retrait|debit|debite|prelevement|virement emis|transfert envoye|envoi|frais|commission|recharge|facture)\b|سحب|دفع|شراء|اقتطاع/;
+
+function lireMontant(str) {
+  let s = toLatinDigits(str).replace(/[\s  ]/g, '');
+  const dernierPoint = s.lastIndexOf('.');
+  const derniereVirgule = s.lastIndexOf(',');
+  if (dernierPoint >= 0 && derniereVirgule >= 0) {
+    const dec = Math.max(dernierPoint, derniereVirgule);
+    s = s.slice(0, dec).replace(/[.,]/g, '') + '.' + s.slice(dec + 1);
+  } else {
+    const sep = dernierPoint >= 0 ? '.' : derniereVirgule >= 0 ? ',' : null;
+    if (sep) {
+      const parts = s.split(sep);
+      const fin = parts[parts.length - 1];
+      if (parts.length === 2 && fin.length <= 2) s = parts[0] + '.' + fin;
+      else s = parts.join('');
+    }
+  }
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function iso(j, m, a) {
+  j = +j; m = +m; a = +a;
+  if (a < 100) a += 2000;
+  if (!(m >= 1 && m <= 12 && j >= 1 && j <= 31 && a >= 2000 && a <= 2100)) return null;
+  return `${a}-${String(m).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
+}
+
+function trouverDates(ligne) {
+  const out = [];
+  for (const m of ligne.matchAll(RE_DATE_NUM)) {
+    const d = m[1] ? iso(m[3], m[2], m[1]) : iso(m[4], m[5], m[6]);
+    if (d) out.push({ date: d, index: m.index, fin: m.index + m[0].length });
+  }
+  for (const m of ligne.matchAll(RE_DATE_MOIS)) {
+    const d = iso(m[1], MOIS[m[2].toLowerCase()] ?? MOIS[normalize(m[2])], m[3]);
+    if (d) out.push({ date: d, index: m.index, fin: m.index + m[0].length });
+  }
+  return out;
+}
+
+function dansZone(i, zones) {
+  return zones.some((z) => i >= z.index && i < z.fin);
+}
+
+function trouverMontants(ligne, zonesExclues, avecDevise) {
+  const out = [];
+  const re = avecDevise ? RE_MONTANT_DEVISE : RE_MONTANT_NU;
+  re.lastIndex = 0;
+  for (const m of ligne.matchAll(re)) {
+    let signe, nombre, index;
+    if (avecDevise) {
+      signe = (m[1] ?? m[3] ?? '').trim();
+      nombre = m[2] ?? m[4];
+      index = m.index;
+    } else {
+      signe = (m[2] ?? '').trim();
+      nombre = m[3];
+      index = m.index + m[1].length;
+      const s2 = nombre.match(/^([+\-−])\s?/);
+      if (s2) { signe = s2[1]; nombre = nombre.slice(s2[0].length); }
+    }
+    if (dansZone(index + (m[0].length > 1 ? 1 : 0), zonesExclues)) continue;
+    const valeur = lireMontant(nombre);
+    if (valeur == null || valeur === 0) continue;
+    const avant = ligne.slice(Math.max(0, index - 30), index);
+    out.push({
+      valeur,
+      signe: signe === '-' || signe === '−' ? -1 : signe === '+' ? 1 : 0,
+      solde: MOTS_SOLDE.test(avant),
+      index,
+      fin: index + m[0].length,
+    });
+  }
+  return out;
+}
+
+function analyserLigne(brute, avecDevise) {
+  const ligne = toLatinDigits(brute).replace(/[  ]/g, ' ');
+  const dates = trouverDates(ligne);
+  const heures = [...ligne.matchAll(RE_HEURE)].map((m) => ({
+    heure: `${m[1].padStart(2, '0')}:${m[2]}`, index: m.index, fin: m.index + m[0].length,
+  })).filter((h) => !dansZone(h.index, dates));
+  const montants = trouverMontants(ligne, [...dates, ...heures], avecDevise);
+  return { brute: ligne, dates, heures, montants, principaux: montants.filter((m) => !m.solde) };
+}
+
+// Regroupe les lignes en opérations : une date et un montant (hors solde) par opération.
+function grouper(lignes) {
+  const groupes = [];
+  let g = null;
+  const nouveau = () => ({ lignes: [], date: false, montant: false });
+  for (const l of lignes) {
+    const aDate = l.dates.length > 0;
+    const aMontant = l.principaux.length > 0;
+    if (!g) g = nouveau();
+    const coupe = (aDate && g.date) || (aMontant && g.montant && g.date);
+    if (coupe) {
+      // les lignes de pur texte à la fin du groupe précédent annoncent le suivant (« Paiement TPE »)
+      const suivantes = [];
+      while (g.lignes.length) {
+        const der = g.lignes[g.lignes.length - 1];
+        if (der.dates.length || der.montants.length) break;
+        suivantes.unshift(g.lignes.pop());
+      }
+      groupes.push(g);
+      g = nouveau();
+      g.lignes.push(...suivantes);
+    }
+    g.lignes.push(l);
+    g.date ||= aDate;
+    g.montant ||= aMontant;
+  }
+  if (g && g.lignes.length) groupes.push(g);
+  return groupes;
+}
+
+const BRUIT = /\b(alg[ée]rie poste|cher client|chere cliente|votre carte|votre compte|carte edahabia|edahabia|baridimob|montant|operation|effectue[e]?|a ete|le|la|de|du|a|au|chez|ref|reference|n°|no|num|solde|disponible|nouveau|date|heure|merci|dzd|da)\b\.?:?/gi;
+
+function libelleDe(groupe) {
+  const morceaux = [];
+  for (const l of groupe.lignes) {
+    let t = l.brute;
+    const zones = [...l.dates, ...l.heures, ...l.montants].sort((a, b) => b.index - a.index);
+    for (const z of zones) {
+      let debut = z.index;
+      if (z.solde) {
+        const avant = t.slice(0, debut);
+        const m = avant.match(/(solde|disponible|nouveau solde|رصيد|الرصيد)[^.]*$/i);
+        if (m) debut = avant.length - m[0].length;
+      }
+      t = t.slice(0, debut) + ' ' + t.slice(z.fin);
+    }
+    morceaux.push(t);
+  }
+  let texte = morceaux.join(' · ');
+  const chez = texte.match(/\b(?:chez|aupres de|lada)\s+([A-Za-z0-9][^.·\n]{1,40})|(?:لدى|عند)\s+([^.·\n]{2,40})/i);
+  const type = texte.match(/\b(paiement|achat|retrait|virement|versement|transfert|recharge|prelevement|prélèvement)\b/i);
+  const sms = /algerie poste|alg[ée]rie poste|effectu|votre (carte|compte)|cher client/i.test(texte);
+  texte = texte
+    .replace(/\b(?:dzd|da)\b|د\.?ج|دج|بتاريخ|الرصيد|رصيد/gi, ' ')
+    .replace(/[|;]+/g, ' ');
+  if (sms) texte = texte.replace(BRUIT, ' ');
+  texte = texte
+    .replace(/\s*·\s*(·\s*)*/g, ' · ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s·:,.\-–]+|[\s·:,.\-–]+$/g, '');
+  const cap = (w) => w[0].toUpperCase() + w.slice(1).toLowerCase();
+  if (chez) {
+    const qui = (chez[1] || chez[2]).trim().replace(/[\s.]+$/, '');
+    return (type ? cap(type[1]) + ' · ' : '') + qui;
+  }
+  if (sms && type) {
+    const reste = texte.replace(new RegExp('\\b' + type[1] + '\\b', 'i'), '').replace(/^[\s·:,.\-–]+|[\s·:,.\-–]+$/g, '');
+    return cap(type[1]) + (reste ? ' · ' + reste : '');
+  }
+  return texte || 'Opération';
+}
+
+function sensDe(groupe, montant) {
+  if (montant.signe) return montant.signe;
+  const t = normalize(groupe.lignes.map((l) => l.brute).join(' '));
+  if (MOTS_CREDIT.test(t)) return 1;
+  if (MOTS_DEBIT.test(t)) return -1;
+  return -1; // par défaut une opération de carte est une dépense
+}
+
+// Clé du libellé pour reconnaître les opérations semblables (sans chiffres ni références).
+function cleLibelle(libelle) {
+  return normalize(libelle)
+    .replace(/\d+/g, ' ')
+    .replace(/[^a-z؀-ۿ ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function lireOperations(texte) {
+  const brut = String(texte ?? '');
+  const avecDevise = new RegExp(RE_MONTANT_DEVISE.source, 'i').test(toLatinDigits(brut));
+  const lignes = brut
+    .split(/\r?\n/)
+    .flatMap((l) => l.split(/(?<=\.)\s+(?=(?:paiement|retrait|achat|versement|virement)\b)/i))
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => analyserLigne(l, avecDevise));
+  const operations = [];
+  const ignorees = [];
+  const vus = new Map();
+  for (const g of grouper(lignes)) {
+    const date = g.lignes.flatMap((l) => l.dates)[0]?.date;
+    const montant = g.lignes.flatMap((l) => l.principaux)[0];
+    if (!date || !montant) {
+      ignorees.push(g.lignes.map((l) => l.brute).join(' '));
+      continue;
+    }
+    const heure = g.lignes.flatMap((l) => l.heures)[0]?.heure || '';
+    const libelle = libelleDe(g);
+    const sens = sensDe(g, montant);
+    const base = `${date}|${heure}|${sens * montant.valeur}|${cleLibelle(libelle)}`;
+    const n = (vus.get(base) || 0) + 1; // deux cafés identiques le même jour restent deux opérations
+    vus.set(base, n);
+    operations.push({ id: `${base}#${n}`, date, heure, libelle, montant: sens * montant.valeur });
+  }
+  return { operations, ignorees };
+}
+
+// ---- lib/courses.js
+// Lecture d'une phrase de courses en darija / français / arabe mélangés.
+// « جيب لي كوش pampers fi yedek » → [{ nom: 'Couches', qte: null, rayon: 'bebe' }]
+
+// Mots qui ne désignent pas un produit : demandes, politesse, liaisons.
+const VIDES = new Set(`
+jib jibli jibi jibilna jiblna jibna jibou jiblia ajib ijib dji djib ramene ramène prends prend achete achète acheter
+chri echri echrili chrili ichri nechri n9edi neqdi 9adi qadi
+li lia liya lina ya ou wela ola fi f m3ak ma3ak m3k yeddek yedek idek fyedek
+3afak 3fak afak svp stp please plz merci saha sa7a sahit barak
+kho khoya khouya oukhti okhti ukhti mama yemma baba bba hbibi habibti
+lazem lazm n7tajou ne7tajou nehtajou besoin bghit bghina habit habina rana rani
+de du des la le les un une d l' d' et aussi encore zid ta3 nta3 dyal dial ntaa pour avec
+w wa و ou
+جيب جيبلي جيبي جيبلنا اجيب شري اشري شريلي نشري لي ليا لينا في فيدك يدك معاك عافاك
+خويا ختي يما بابا لازم نحتاجو بغيت راني رانا تاع نتاع ديال زيد كيما
+`.trim().split(/\s+/).map(normalize));
+
+const NOMBRES = {
+  wahed: 1, wa7ed: 1, wahda: 1, wa7da: 1, 'واحد': 1, 'وحدة': 1, 'واحدة': 1,
+  zouj: 2, zoudj: 2, zoj: 2, jouj: 2, 'زوج': 2, 'جوج': 2, deux: 2, zouz: 2,
+  tlata: 3, tleta: 3, 'ثلاثه': 3, 'تلاته': 3, trois: 3,
+  arb3a: 4, arba: 4, 'اربعه': 4, quatre: 4,
+  khamsa: 5, '5amsa': 5, 'خمسه': 5, cinq: 5,
+  setta: 6, 'سته': 6, six: 6, 'دزينه': 12, douzaine: 12, dzina: 12,
+  nos: 0.5, nouss: 0.5, 'نص': 0.5, demi: 0.5,
+};
+
+const UNITES = {
+  kg: 'kg', kilo: 'kg', kilos: 'kg', kilou: 'kg', 'كيلو': 'kg', 'كغ': 'kg',
+  g: 'g', gr: 'g', gramme: 'g', grammes: 'g', 'غرام': 'g',
+  l: 'L', litre: 'L', litres: 'L', litr: 'L', 'لتر': 'L', 'ليترو': 'L', litrou: 'L',
+  bouteille: 'bouteille', bouteilles: 'bouteille', 'قارعه': 'bouteille', 'قرعه': 'bouteille', '9ar3a': 'bouteille', kar3a: 'bouteille',
+  paquet: 'paquet', paquets: 'paquet', bakiya: 'paquet', bakia: 'paquet', 'باكيه': 'paquet', 'باكيا': 'paquet', 'باكيات': 'paquet', bakiyat: 'paquet',
+  boite: 'boîte', boites: 'boîte', 'علبه': 'boîte', 'علب': 'boîte', '3olba': 'boîte', 'بوط': 'boîte',
+  sachet: 'sachet', sachets: 'sachet', sachi: 'sachet', 'ساشي': 'sachet',
+  pack: 'pack', fardeau: 'pack', 'باك': 'pack',
+};
+
+// Index du lexique : expressions exactes (1 à 3 mots) et squelettes de mots isolés.
+const EXACT = new Map();
+const SQUELETTES = new Map();
+for (const p of PRODUITS) {
+  for (const v of [p.fr, p.ar, ...p.variantes]) {
+    const n = normalize(v);
+    EXACT.set(n, p);
+    if (!n.includes(' ') && n.length >= 4) {
+      const s = skeleton(n);
+      if (s.length >= 3 && !SQUELETTES.has(s)) SQUELETTES.set(s, p);
+    }
+  }
+}
+
+let produitsPerso = new Map(); // appris de l'utilisateur : mot → produit
+function setProduitsPerso(map) {
+  produitsPerso = new Map(Object.entries(map || {}));
+}
+
+function chercherProduit(mot) {
+  if (produitsPerso.has(mot)) return produitsPerso.get(mot);
+  if (EXACT.has(mot)) return EXACT.get(mot);
+  // « الحليب », « lhlib », « el hlib » : article arabe ou darija collé
+  if (isArabicWord(mot)) {
+    for (const pre of ['ال', 'و', 'وال', 'بال', 'لل']) {
+      if (mot.startsWith(pre) && mot.length - pre.length >= 2 && EXACT.has(mot.slice(pre.length))) {
+        return EXACT.get(mot.slice(pre.length));
+      }
+    }
+  } else if (/^(el|l)[a-z0-9]{3,}/.test(mot)) {
+    const sans = mot.replace(/^(el|l)/, '');
+    if (EXACT.has(sans)) return EXACT.get(sans);
+  }
+  if (mot.length >= 4 && !/^\d+$/.test(mot)) {
+    const s = skeleton(mot);
+    if (s.length >= 3 && SQUELETTES.has(s)) return SQUELETTES.get(s);
+  }
+  return null;
+}
+
+function lireQuantite(mot) {
+  const m = mot.match(/^(\d+(?:[.,]\d+)?)([a-z؀-ۿ]*)$/);
+  if (m) {
+    const unite = m[2] ? UNITES[m[2]] : undefined;
+    if (m[2] && !unite) return null;
+    return { qte: parseFloat(m[1].replace(',', '.')), unite };
+  }
+  if (mot in NOMBRES) return { qte: NOMBRES[mot] };
+  return null;
+}
+
+// Retire les en-têtes des messages copiés depuis WhatsApp ou Messenger.
+function nettoyerLigne(ligne) {
+  return ligne
+    .replace(/^\s*\[?\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?,?\s+\d{1,2}:\d{2}(?::\d{2})?\]?\s*(?:-\s*)?[^:]{1,40}:\s+/, '')
+    .replace(/^\s*(?:[-*•·–]|\d+[.)])\s+/, '');
+}
+
+// Découpe le texte en morceaux : une ligne, une virgule, « w », « و », « et », « + ».
+function morceaux(texte) {
+  const out = [];
+  for (const ligne of String(texte).split(/\r?\n/)) {
+    const propre = nettoyerLigne(ligne);
+    for (const bout of propre.split(/[,;+،؛\/]|\s(?:w|wa|et|ou|و)\s/i)) {
+      if (bout.trim()) out.push(bout);
+    }
+  }
+  return out;
+}
+
+function lireCourses(texte) {
+  const articles = [];
+  for (const bout of morceaux(texte)) {
+    const mots = tokens(bout).flatMap((m) => {
+      // « 2kg » ok ; « 2khobz » → « 2 » + « khobz »
+      const x = m.match(/^(\d+(?:[.,]\d+)?)([a-z؀-ۿ]{3,})$/);
+      if (x && !UNITES[x[2]] && !VIDES.has(m) && !chercherProduit(m) && chercherProduit(x[2])) return [x[1], x[2]];
+      return [m];
+    });
+    let qte = null;
+    let unite;
+    let courant = null; // article en cours dans ce morceau
+    const inconnus = [];
+    const fermer = (garderQte = false) => {
+      if (courant && courant.qte == null && qte != null && !garderQte) {
+        courant.qte = qte; // « حليب جوج » : la quantité vient après le produit
+        if (unite) courant.unite = unite;
+        qte = null;
+        unite = undefined;
+      }
+      if (courant) {
+        if (inconnus.length) courant.detail = inconnus.join(' ');
+        articles.push(courant);
+      } else if (inconnus.length) {
+        articles.push({ cle: null, nom: inconnus.join(' '), rayon: 'autre', qte, unite });
+      }
+      courant = null;
+      inconnus.length = 0;
+      if (!garderQte) {
+        qte = null;
+        unite = undefined;
+      }
+    };
+    for (let i = 0; i < mots.length; i++) {
+      const mot = mots[i];
+      // expressions de 3 puis 2 mots (« pomme de terre », « lait bebe »)
+      let p = null;
+      let pris = 1;
+      for (const n of [3, 2]) {
+        if (i + n <= mots.length) {
+          const expr = mots.slice(i, i + n).join(' ');
+          if (EXACT.has(expr) || produitsPerso.has(expr)) {
+            p = produitsPerso.get(expr) || EXACT.get(expr);
+            pris = n;
+            break;
+          }
+        }
+      }
+      if (!p) {
+        const q = lireQuantite(mot);
+        if (q) {
+          qte = q.qte;
+          if (q.unite) unite = q.unite;
+          continue;
+        }
+        if (UNITES[mot]) {
+          if (courant && !courant.unite && qte == null) courant.unite = UNITES[mot];
+          else unite = UNITES[mot];
+          continue;
+        }
+        if (VIDES.has(mot)) continue;
+        p = chercherProduit(mot);
+      }
+      i += pris - 1;
+      if (p) {
+        if (courant && courant.cle === p.key) continue; // « كوش pampers » = un seul article
+        if (courant) fermer(true); // une quantité en attente va au nouveau produit
+        courant = { cle: p.key, nom: p.fr, ar: p.ar, rayon: p.rayon, qte, unite };
+        qte = null;
+        unite = undefined;
+      } else {
+        inconnus.push(mots[i]);
+      }
+    }
+    fermer();
+  }
+  return articles;
+}
+
+// ---- lib/categories.js
+// Catégories des opérations et apprentissage sur le téléphone.
+// Ordre de priorité : règles de l'utilisateur > libellés appris > règles intégrées > défaut.
+
+const CATEGORIES = [
+  { id: 'courses', fr: 'Courses', dz: 'Lqadya', icon: '🛒', couleur: '#2f855a' },
+  { id: 'energie', fr: 'Électricité, gaz, eau', dz: 'Draw w lma', icon: '💡', couleur: '#b7791f' },
+  { id: 'telephone', fr: 'Téléphone, internet', dz: 'Flexy w net', icon: '📱', couleur: '#2b6cb0' },
+  { id: 'transport', fr: 'Transport, carburant', dz: 'Transport', icon: '🚕', couleur: '#6b46c1' },
+  { id: 'sante', fr: 'Santé', dz: 'Sa7a', icon: '💊', couleur: '#c53030' },
+  { id: 'logement', fr: 'Logement', dz: 'Dar', icon: '🏠', couleur: '#975a16' },
+  { id: 'enfants', fr: 'Enfants, école', dz: 'Drari w lekol', icon: '🎒', couleur: '#d53f8c' },
+  { id: 'restaurant', fr: 'Restaurant, café', dz: 'Makla barra', icon: '🍽️', couleur: '#dd6b20' },
+  { id: 'habits', fr: 'Habits', dz: 'Lebsa', icon: '👕', couleur: '#319795' },
+  { id: 'especes', fr: 'Retraits d’espèces', dz: 'Drahem f yed', icon: '💵', couleur: '#4a5568' },
+  { id: 'virements', fr: 'Virements envoyés', dz: 'Transfert', icon: '↗️', couleur: '#718096' },
+  { id: 'frais', fr: 'Frais bancaires', dz: 'Frais', icon: '🏦', couleur: '#a0aec0' },
+  { id: 'entrees', fr: 'Entrées d’argent', dz: 'Dkhoul', icon: '⬇️', couleur: '#38a169' },
+  { id: 'autres', fr: 'Autres', dz: 'Wa7dokhrin', icon: '•', couleur: '#94a3b8' },
+];
+
+const CATEGORIE = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+// [mot du libellé, catégorie]. Le premier mot trouvé l'emporte.
+const REGLES_INTEGREES = [
+  ['frais', 'frais'], ['commission', 'frais'], ['cotisation carte', 'frais'], ['agios', 'frais'],
+  ['retrait', 'especes'], ['gab', 'especes'], ['dab', 'especes'], ['سحب', 'especes'],
+  ['sonelgaz', 'energie'], ['seaal', 'energie'], ['ade ', 'energie'], ['algerienne des eaux', 'energie'], ['naftogaz', 'energie'], ['سونلغاز', 'energie'],
+  ['djezzy', 'telephone'], ['mobilis', 'telephone'], ['ooredoo', 'telephone'], ['algerie telecom', 'telephone'], ['idoom', 'telephone'], ['flexy', 'telephone'], ['recharge', 'telephone'], ['4g', 'telephone'],
+  ['naftal', 'transport'], ['carburant', 'transport'], ['station', 'transport'], ['yassir', 'transport'], ['heetch', 'transport'], ['taxi', 'transport'], ['sntf', 'transport'], ['etusa', 'transport'], ['metro', 'transport'], ['tramway', 'transport'], ['air algerie', 'transport'], ['autoroute', 'transport'], ['vignette', 'transport'],
+  ['pharmacie', 'sante'], ['pharma', 'sante'], ['clinique', 'sante'], ['laboratoire', 'sante'], ['labo', 'sante'], ['medecin', 'sante'], ['dr ', 'sante'], ['cabinet', 'sante'], ['optique', 'sante'], ['صيدلية', 'sante'],
+  ['loyer', 'logement'], ['location', 'logement'], ['syndic', 'logement'], ['opgi', 'logement'], ['aadl', 'logement'], ['quincaillerie', 'logement'],
+  ['ecole', 'enfants'], ['creche', 'enfants'], ['librairie', 'enfants'], ['papeterie', 'enfants'], ['jouet', 'enfants'],
+  ['restaurant', 'restaurant'], ['resto', 'restaurant'], ['pizzeria', 'restaurant'], ['cafe', 'restaurant'], ['cafeteria', 'restaurant'], ['fast food', 'restaurant'], ['patisserie', 'restaurant'], ['glacier', 'restaurant'], ['yassir food', 'restaurant'],
+  ['boutique', 'habits'], ['vetement', 'habits'], ['chaussure', 'habits'], ['lc waikiki', 'habits'], ['zara', 'habits'], ['defacto', 'habits'], ['mode', 'habits'],
+  ['superette', 'courses'], ['supérette', 'courses'], ['uno', 'courses'], ['ardis', 'courses'], ['carrefour', 'courses'], ['numidis', 'courses'], ['hypermarche', 'courses'], ['supermarche', 'courses'], ['epicerie', 'courses'], ['alimentation', 'courses'], ['boulangerie', 'courses'], ['boucherie', 'courses'], ['marche', 'courses'], ['fruits', 'courses'], ['legumes', 'courses'], ['hanout', 'courses'], ['حانوت', 'courses'], ['مواد غذائية', 'courses'],
+  ['virement', 'virements'], ['transfert', 'virements'], ['envoi', 'virements'], ['تحويل', 'virements'],
+];
+
+function contientMot(texte, mot) {
+  const m = normalize(mot);
+  if (m.endsWith(' ')) return (' ' + texte + ' ').includes(' ' + m);
+  if (/^[a-z0-9 ]+$/.test(m)) return new RegExp(`(^|[^a-z0-9])${m.replace(/ /g, '\\s+')}([^a-z0-9]|$)`).test(texte);
+  return texte.includes(m);
+}
+
+// memoire = { regles: [{ mot, cat }], appris: { cleLibelle: cat } }
+function categoriser(op, memoire = {}) {
+  const t = normalize(op.libelle);
+  for (const r of memoire.regles || []) if (contientMot(t, r.mot)) return { cat: r.cat, source: 'regle' };
+  const cle = cleLibelle(op.libelle);
+  const appris = memoire.appris && Object.hasOwn(memoire.appris, cle) ? memoire.appris[cle] : null;
+  if (appris) return { cat: appris, source: 'appris' };
+  if (op.montant > 0) return { cat: 'entrees', source: 'defaut' };
+  for (const [mot, cat] of REGLES_INTEGREES) if (contientMot(t, mot)) return { cat, source: 'integre' };
+  return { cat: 'autres', source: 'defaut' };
+}
+
+// L'utilisateur change la catégorie d'une opération : on retient son libellé
+// et on l'applique aux opérations semblables qui n'ont pas été choisies à la main.
+function apprendre(memoire, op, cat, operations) {
+  const cle = cleLibelle(op.libelle);
+  const appris = Object.assign(Object.create(null), memoire.appris || {});
+  appris[cle] = cat;
+  const suivante = { ...memoire, appris };
+  let semblables = 0;
+  const modifiees = operations.map((o) => {
+    if (o.id === op.id) return { ...o, cat, manuel: true };
+    if (!o.manuel && o.cat !== cat && cleLibelle(o.libelle) === cle) {
+      semblables++;
+      return { ...o, cat };
+    }
+    return o;
+  });
+  return { memoire: suivante, operations: modifiees, semblables };
+}
+
+function recategoriser(operations, memoire) {
+  return operations.map((o) => (o.manuel ? o : { ...o, cat: categoriser(o, memoire).cat }));
+}
+
+function resumeParCategorie(operations) {
+  const parCat = new Map();
+  let sorties = 0;
+  let entrees = 0;
+  for (const o of operations) {
+    if (o.montant < 0) {
+      sorties += -o.montant;
+      parCat.set(o.cat, (parCat.get(o.cat) || 0) - o.montant);
+    } else entrees += o.montant;
+  }
+  const lignes = [...parCat.entries()].map(([cat, total]) => ({ cat, total })).sort((a, b) => b.total - a.total);
+  return { sorties, entrees, lignes };
+}
+
+// ---- lib/store.js
+// Stockage sur le téléphone uniquement. Aucune donnée ne quitte l'appareil.
+// V1 : localStorage. Plus tard : base chiffrée (SQLCipher via le paquet Android) derrière la même interface.
+
+const VERSION_DONNEES = 1;
+
+function etatVide() {
+  return {
+    version: VERSION_DONNEES,
+    articles: [], // liste de courses
+    historique: Object.create(null), // clé produit → nombre d'achats, pour les suggestions
+    operations: [],
+    memoire: { regles: [], appris: Object.create(null) },
+    produitsPerso: {},
+  };
+}
+
+// Toute donnée relue (stockage du téléphone ou sauvegarde collée) est traitée comme non fiable :
+// chaque champ est vérifié, tronqué ou remplacé. Rien d'inattendu n'arrive jusqu'à l'affichage.
+const LIMITES = { articles: 2000, operations: 20000, regles: 500, texte: 300 };
+const sansProto = (o) => Object.assign(Object.create(null), o);
+const texte = (v, max = LIMITES.texte) => (typeof v === 'string' ? v.slice(0, max) : '');
+const nombre = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const liste = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
+const objet = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const cat = (v) => (typeof v === 'string' && Object.hasOwn(CATEGORIE, v) ? v : 'autres');
+const rayon = (v) => (typeof v === 'string' && Object.hasOwn(RAYONS, v) ? v : 'autre');
+let compteur = 0;
+const idSur = (v) => (typeof v === 'string' && /^[a-z0-9]{1,40}$/.test(v) ? v : 'r' + Date.now().toString(36) + (compteur++).toString(36));
+
+function article(a) {
+  a = objet(a);
+  return {
+    id: idSur(a.id),
+    cle: typeof a.cle === 'string' && /^[a-z_0-9]{1,40}$/.test(a.cle) ? a.cle : null,
+    nom: texte(a.nom) || '?',
+    ar: texte(a.ar) || undefined,
+    detail: texte(a.detail) || undefined,
+    rayon: rayon(a.rayon),
+    qte: nombre(a.qte),
+    unite: texte(a.unite, 20) || undefined,
+    pris: a.pris === true,
+    ajoute: nombre(a.ajoute) ?? Date.now(),
+  };
+}
+
+function operation(o) {
+  o = objet(o);
+  const date = typeof o.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.date) ? o.date : null;
+  const montant = nombre(o.montant);
+  if (!date || montant == null) return null;
+  return {
+    id: texte(o.id, 600) || `${date}|${montant}|${Math.random()}`,
+    date,
+    heure: typeof o.heure === 'string' && /^\d{2}:\d{2}$/.test(o.heure) ? o.heure : '',
+    libelle: texte(o.libelle) || 'Opération',
+    montant,
+    cat: cat(o.cat),
+    manuel: o.manuel === true,
+  };
+}
+
+function migrer(etat) {
+  const base = etatVide();
+  if (!etat || typeof etat !== 'object' || Array.isArray(etat)) return base;
+  const historique = sansProto({});
+  for (const [k, h] of Object.entries(objet(etat.historique)).slice(0, LIMITES.articles)) {
+    const a = article({ ...objet(h), id: 'h' });
+    const n = nombre(objet(h).n);
+    if (n != null && n > 0) historique[texte(k, 100)] = { n, nom: a.nom, cle: a.cle, rayon: a.rayon, ar: a.ar };
+  }
+  const memoire = objet(etat.memoire);
+  const appris = sansProto({});
+  for (const [k, v] of Object.entries(objet(memoire.appris)).slice(0, LIMITES.operations)) appris[texte(k)] = cat(v);
+  return {
+    version: VERSION_DONNEES,
+    articles: liste(etat.articles, LIMITES.articles).map(article),
+    historique,
+    operations: liste(etat.operations, LIMITES.operations).map(operation).filter(Boolean),
+    memoire: {
+      regles: liste(memoire.regles, LIMITES.regles)
+        .map((r) => ({ mot: texte(objet(r).mot, 100).trim(), cat: cat(objet(r).cat) }))
+        .filter((r) => r.mot),
+      appris,
+    },
+    produitsPerso: {},
+  };
+}
+
+function creerStore(stockage, cle = 'scorpion.v1') {
+  return {
+    charger() {
+      try {
+        return migrer(JSON.parse(stockage.getItem(cle)));
+      } catch {
+        return etatVide();
+      }
+    },
+    sauver(etat) {
+      stockage.setItem(cle, JSON.stringify(etat));
+    },
+  };
+}
+
+function exporter(etat) {
+  return JSON.stringify({ app: 'scorpion', ...etat });
+}
+
+const TAILLE_MAX_COLLAGE = 5_000_000; // 5 Mo : au-delà, on refuse (protège le téléphone)
+
+function importer(contenu) {
+  if (typeof contenu !== 'string' || contenu.length > TAILLE_MAX_COLLAGE) throw new Error('Sauvegarde trop grande.');
+  let d;
+  try {
+    d = JSON.parse(contenu);
+  } catch {
+    throw new Error('Ce texte n’est pas une sauvegarde Scorpion.');
+  }
+  if (!d || d.app !== 'scorpion') throw new Error('Ce texte n’est pas une sauvegarde Scorpion.');
+  return migrer(d);
+}
+
+// ---- app.js
+// Écrans de Scorpion V1 : Lqadya (liste de courses), Masrouf (dépenses), Réglages.
+
+function stockageDisponible() {
+  try {
+    localStorage.setItem('scorpion.test', '1');
+    localStorage.removeItem('scorpion.test');
+    return localStorage;
+  } catch {
+    const m = new Map(); // repli si le navigateur interdit le stockage : rien n'est gardé
+    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  }
+}
+
+const store = creerStore(stockageDisponible());
+let etat = store.charger();
+let onglet = 'courses';
+let periode = null; // 'AAAA-MM' ou 'tout'
+let partage = lirePartage();
+let confirmerEffacement = false;
+setProduitsPerso(etat.produitsPerso);
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const da = (n) => new Intl.NumberFormat('fr-DZ', { maximumFractionDigits: 2 }).format(n) + ' DA';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+function sauver() {
+  store.sauver(etat);
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('vu');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove('vu'), 2600);
+}
+
+// Texte reçu par le bouton Partager d'Android (appli installée) : ?text=...
+function lirePartage() {
+  const p = new URLSearchParams(location.search);
+  const t = [p.get('title'), p.get('text'), p.get('url')].filter(Boolean).join('\n').trim().slice(0, 200_000);
+  if (t) history.replaceState(null, '', location.pathname);
+  return t || null;
+}
+
+/* ---------- Liste de courses ---------- */
+
+function libelleQte(a) {
+  if (a.qte == null && !a.unite) return '';
+  const q = a.qte == null ? '' : String(a.qte).replace('.', ',');
+  return [q, a.unite].filter(Boolean).join(' ');
+}
+
+const TAILLE_MAX_SAISIE = 200_000; // un collage plus long est coupé : protège le téléphone
+
+function ajouterArticles(texte) {
+  texte = String(texte).slice(0, TAILLE_MAX_SAISIE);
+  const lus = lireCourses(texte);
+  let ajoutes = 0;
+  for (const a of lus) {
+    const deja = etat.articles.find((x) => !x.pris && (a.cle ? x.cle === a.cle : x.nom.toLowerCase() === a.nom.toLowerCase()));
+    if (deja) {
+      if (a.qte != null) { deja.qte = a.qte; deja.unite = a.unite; }
+      if (a.detail) deja.detail = a.detail;
+      continue;
+    }
+    etat.articles.push({ id: uid(), ...a, pris: false, ajoute: Date.now() });
+    ajoutes++;
+  }
+  sauver();
+  if (!lus.length) toast('Je n’ai trouvé aucun article.');
+  else toast(`${ajoutes} article${ajoutes > 1 ? 's' : ''} ajouté${ajoutes > 1 ? 's' : ''} : ${lus.map((a) => a.nom).join(', ')}`);
+  return lus.length;
+}
+
+function suggestions() {
+  const dansListe = new Set(etat.articles.filter((a) => !a.pris).map((a) => a.cle || a.nom));
+  return Object.entries(etat.historique)
+    .filter(([k]) => !dansListe.has(k))
+    .sort((a, b) => b[1].n - a[1].n)
+    .slice(0, 8)
+    .map(([k, v]) => ({ cle: k, ...v }));
+}
+
+function vueCourses() {
+  const restants = etat.articles.filter((a) => !a.pris).length;
+  const pris = etat.articles.length - restants;
+  const groupes = {};
+  for (const a of etat.articles) (groupes[a.rayon || 'autre'] ||= []).push(a);
+  const sug = suggestions();
+  return `
+    ${partage ? `<div class="bandeau"><p><b>Texte partagé :</b> <span dir="auto">${esc(partage.slice(0, 280))}</span></p>
+      <div class="rangee"><button data-action="partage-liste">Ajouter à la liste</button>
+      <button class="second" data-action="partage-ops">Lire comme opérations</button>
+      <button class="lien" data-action="partage-ignorer">Ignorer</button></div></div>` : ''}
+    <div class="carte">
+      <h2>Wach nchriw ? <small style="color:var(--doux);font-weight:400">· Qu’est-ce qu’on achète ?</small></h2>
+      <form id="form-courses">
+        <textarea id="saisie" dir="auto" placeholder="Ex. : جيب لي كوش pampers fi yedek, 2 khobz w hlib" aria-label="Articles à ajouter"></textarea>
+        <div class="rangee" style="margin-top:8px"><span class="aide">Écrivez comme vous parlez, en arabe, darija ou français. Collez aussi un message WhatsApp.</span><button type="submit">Zid</button></div>
+      </form>
+      ${sug.length ? `<div class="puces" aria-label="Achats fréquents">${sug.map((s) => `<button class="puce" data-action="suggestion" data-cle="${esc(s.cle)}">+ ${esc(s.nom)}</button>`).join('')}</div>` : ''}
+    </div>
+    <div class="carte">
+      ${etat.articles.length === 0 ? '<div class="vide">La liste est vide. Ajoutez un premier article ci-dessus.</div>' : ''}
+      ${Object.keys(RAYONS).filter((r) => groupes[r]).map((r) => `
+        <h3><span aria-hidden="true">${RAYONS[r].icon}</span>${esc(RAYONS[r].fr)} <span dir="rtl" style="font-weight:400">· ${esc(RAYONS[r].ar)}</span></h3>
+        <ul class="liste">${groupes[r].sort((a, b) => a.pris - b.pris).map((a) => `
+          <li class="${a.pris ? 'pris' : ''}">
+            <input type="checkbox" class="case" data-action="cocher" data-id="${esc(a.id)}" ${a.pris ? 'checked' : ''} aria-label="Pris : ${esc(a.nom)}">
+            <span class="nom" dir="auto">${esc(a.nom)}${a.ar && a.ar !== a.nom ? ` <span dir="rtl" style="color:var(--doux)">${esc(a.ar)}</span>` : ''}${a.detail ? `<small dir="auto">${esc(a.detail)}</small>` : ''}</span>
+            ${libelleQte(a) ? `<span class="qte">${esc(libelleQte(a))}</span>` : ''}
+            <button class="suppr" data-action="supprimer-article" data-id="${esc(a.id)}" aria-label="Retirer ${esc(a.nom)}">×</button>
+          </li>`).join('')}</ul>`).join('')}
+      ${pris ? `<div class="rangee" style="margin-top:10px"><span class="aide">${restants} à acheter, ${pris} pris</span><button class="second" data-action="vider-pris">Effacer les pris</button></div>` : ''}
+    </div>`;
+}
+
+/* ---------- Dépenses ---------- */
+
+function importerOperations(texte) {
+  texte = String(texte).slice(0, TAILLE_MAX_SAISIE);
+  const { operations, ignorees } = lireOperations(texte);
+  const ids = new Set(etat.operations.map((o) => o.id));
+  let nouvelles = 0;
+  let doublons = 0;
+  for (const op of operations) {
+    if (ids.has(op.id)) { doublons++; continue; }
+    etat.operations.push({ ...op, cat: categoriser(op, etat.memoire).cat });
+    ids.add(op.id);
+    nouvelles++;
+  }
+  etat.operations.sort((a, b) => (b.date + b.heure).localeCompare(a.date + a.heure));
+  if (nouvelles) periode = operations[0].date.slice(0, 7);
+  sauver();
+  const parts = [`${nouvelles} opération${nouvelles > 1 ? 's' : ''} ajoutée${nouvelles > 1 ? 's' : ''}`];
+  if (doublons) parts.push(`${doublons} déjà importée${doublons > 1 ? 's' : ''}`);
+  if (ignorees.length) parts.push(`${ignorees.length} passage${ignorees.length > 1 ? 's' : ''} non compris`);
+  toast(parts.join(', '));
+  return { nouvelles, doublons, ignorees };
+}
+
+function moisDisponibles() {
+  return [...new Set(etat.operations.map((o) => o.date.slice(0, 7)))].sort().reverse();
+}
+
+function nomMois(m) {
+  const [a, mm] = m.split('-');
+  return `${MOIS_FR[+mm - 1]} ${a}`;
+}
+
+function optionsCategories(choisie) {
+  return CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === choisie ? 'selected' : ''}>${c.icon} ${esc(c.fr)}</option>`).join('');
+}
+
+let derniersIgnores = [];
+
+function vueDepenses() {
+  const mois = moisDisponibles();
+  if (!periode || (periode !== 'tout' && !mois.includes(periode))) periode = mois[0] || 'tout';
+  const ops = etat.operations.filter((o) => periode === 'tout' || o.date.startsWith(periode));
+  const r = resumeParCategorie(ops);
+  const max = r.lignes[0]?.total || 1;
+  return `
+    <div class="carte">
+      <h2>Zid les opérations <small style="color:var(--doux);font-weight:400">· BaridiMob, Edahabia</small></h2>
+      <form id="form-ops">
+        <textarea id="collage" placeholder="Copiez vos opérations depuis BaridiMob (ou le texte d’un SMS de la Poste), puis collez-les ici." aria-label="Opérations à importer" style="min-height:96px"></textarea>
+        <div class="rangee" style="margin-top:8px"><span class="aide">Dans n’importe quel ordre. Les doublons sont ignorés.</span><button type="submit">Lire</button></div>
+      </form>
+      ${derniersIgnores.length ? `<details class="aide"><summary>${derniersIgnores.length} passage(s) non compris</summary>${derniersIgnores.map((t) => `<p dir="auto">${esc(t)}</p>`).join('')}<p>Il faut une date et un montant par opération.</p></details>` : ''}
+    </div>
+    ${etat.operations.length ? `
+    <div class="rangee" style="margin-bottom:12px">
+      <select id="periode" aria-label="Période">${mois.map((m) => `<option value="${esc(m)}" ${m === periode ? 'selected' : ''}>${esc(nomMois(m))}</option>`).join('')}<option value="tout" ${periode === 'tout' ? 'selected' : ''}>Toutes les opérations</option></select>
+    </div>
+    <div class="totaux">
+      <div class="total sortie">Sorties<b>${da(r.sorties)}</b></div>
+      <div class="total entree">Entrées<b>${da(r.entrees)}</b></div>
+    </div>
+    <div class="carte" style="margin-top:12px">
+      <h2>Win rahom drahem ? <small style="color:var(--doux);font-weight:400">· Où part l’argent</small></h2>
+      ${r.lignes.length ? r.lignes.map((l) => {
+        const c = CATEGORIE[l.cat] || CATEGORIE.autres;
+        return `<div class="barre"><div class="etiq"><span>${c.icon} ${esc(c.fr)}</span><b>${da(l.total)}</b></div><div class="fond"><div class="plein" style="width:${Math.max(3, (l.total / max) * 100)}%;background:${c.couleur}"></div></div></div>`;
+      }).join('') : '<div class="vide">Aucune sortie sur cette période.</div>'}
+    </div>
+    <div class="carte">
+      <h2>Opérations</h2>
+      <p class="aide" style="margin-top:0">Changez la catégorie d’une ligne : Scorpion retient le libellé et l’applique aux opérations semblables, maintenant et aux prochains collages.</p>
+      ${ops.map((o) => `
+        <div class="op">
+          <div><div class="lib" dir="auto">${esc(o.libelle)}</div><div class="date">${esc(o.date.split('-').reverse().join('/'))}${o.heure ? ' · ' + esc(o.heure) : ''}</div></div>
+          <div class="mt ${o.montant < 0 ? 'neg' : 'pos'}">${o.montant > 0 ? '+' : '−'}${da(Math.abs(o.montant))}</div>
+          <div class="actions" style="grid-column:1 / -1"><select data-action="categorie" data-id="${esc(o.id)}" aria-label="Catégorie">${optionsCategories(o.cat)}</select>
+          <button class="suppr" data-action="supprimer-op" data-id="${esc(o.id)}" aria-label="Supprimer l’opération">×</button></div>
+        </div>`).join('')}
+    </div>` : '<div class="vide">Aucune opération pour l’instant.</div>'}
+    <details class="carte">
+      <summary>Catégories et fournisseurs</summary>
+      <p class="aide">Ajoutez un mot du libellé (un commerçant, un fournisseur, un nom) et la catégorie à lui donner. Vos règles passent avant les règles intégrées.</p>
+      <form id="form-regle" class="rangee" style="margin:8px 0">
+        <input id="regle-mot" placeholder="Ex. : Superette Amine" dir="auto" aria-label="Mot du libellé">
+        <select id="regle-cat" aria-label="Catégorie">${optionsCategories('courses')}</select>
+        <button type="submit">+</button>
+      </form>
+      <ul class="liste">${etat.memoire.regles.map((r, i) => `<li><span class="nom" dir="auto">« ${esc(r.mot)} »</span><span class="qte">${CATEGORIE[r.cat]?.icon || ''} ${esc(CATEGORIE[r.cat]?.fr || r.cat)}</span><button class="suppr" data-action="supprimer-regle" data-i="${i}" aria-label="Supprimer la règle">×</button></li>`).join('')}</ul>
+      ${Object.keys(etat.memoire.appris).length ? `<p class="aide">${Object.keys(etat.memoire.appris).length} libellé(s) appris à partir de vos corrections. <button class="lien" data-action="oublier-appris">Les oublier</button></p>` : ''}
+    </details>`;
+}
+
+/* ---------- Réglages ---------- */
+
+function vueReglages() {
+  return `
+    <div class="carte">
+      <h2>Confidentialité</h2>
+      <p>Scorpion garde tout sur ce téléphone. L’appli n’a aucune connexion vers une banque ni vers un serveur : elle ne peut rien envoyer, même par erreur.</p>
+      <p class="aide">${etat.articles.length} article(s) dans la liste · ${etat.operations.length} opération(s) · ${etat.memoire.regles.length} règle(s)</p>
+    </div>
+    <div class="carte">
+      <h2>Sauvegarder ou transférer</h2>
+      <p class="aide" style="margin-top:0">Copiez ce texte pour le garder ou l’ouvrir sur un autre téléphone.</p>
+      <textarea id="export" readonly style="min-height:80px;font-size:.75rem">${esc(exporter(etat))}</textarea>
+      <div class="rangee" style="margin:8px 0 14px"><span></span><button class="second" data-action="copier-export">Copier</button></div>
+      <p class="aide">Ou collez une sauvegarde puis importez-la (elle remplace les données actuelles).</p>
+      <textarea id="import" style="min-height:60px;font-size:.75rem" aria-label="Sauvegarde à importer"></textarea>
+      <div class="rangee" style="margin-top:8px"><span></span><button data-action="importer">Importer</button></div>
+    </div>
+    <div class="carte">
+      <h2>Tout effacer</h2>
+      <div class="rangee"><span class="aide">Liste, opérations et règles apprises.</span>
+      <button class="${confirmerEffacement ? 'danger' : 'second'}" data-action="effacer">${confirmerEffacement ? 'Confirmer l’effacement' : 'Effacer'}</button></div>
+    </div>
+    <p class="aide" style="text-align:center">Scorpion V1 · données version ${esc(etat.version)}</p>`;
+}
+
+/* ---------- Rendu et actions ---------- */
+
+function rendre() {
+  $('#app').innerHTML = onglet === 'courses' ? vueCourses() : onglet === 'depenses' ? vueDepenses() : vueReglages();
+  for (const b of document.querySelectorAll('.onglets button')) b.setAttribute('aria-selected', String(b.dataset.onglet === onglet));
+}
+
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (e.target.id === 'form-courses') {
+    const t = $('#saisie').value;
+    if (t.trim() && ajouterArticles(t)) { rendre(); $('#saisie').focus(); }
+  } else if (e.target.id === 'form-ops') {
+    const t = $('#collage').value;
+    if (!t.trim()) return;
+    derniersIgnores = importerOperations(t).ignorees;
+    rendre();
+  } else if (e.target.id === 'form-regle') {
+    const mot = $('#regle-mot').value.trim();
+    if (!mot) return;
+    etat.memoire.regles.push({ mot, cat: $('#regle-cat').value });
+    etat.operations = recategoriser(etat.operations, etat.memoire);
+    sauver();
+    toast('Règle ajoutée et appliquée');
+    rendre();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.id === 'saisie' && e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    e.target.form.requestSubmit();
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.action === 'cocher') {
+    const a = etat.articles.find((x) => x.id === el.dataset.id);
+    a.pris = el.checked;
+    if (a.pris) {
+      const k = a.cle || a.nom;
+      const h = etat.historique[k] || { n: 0, nom: a.nom, cle: a.cle, rayon: a.rayon, ar: a.ar };
+      h.n++;
+      etat.historique[k] = h;
+    }
+    sauver();
+    rendre();
+  } else if (el.dataset.action === 'categorie') {
+    const op = etat.operations.find((o) => o.id === el.dataset.id);
+    const r = apprendre(etat.memoire, op, el.value, etat.operations);
+    etat.memoire = r.memoire;
+    etat.operations = r.operations;
+    sauver();
+    const semblables = r.semblables;
+    toast(semblables > 0 ? `Retenu, et appliqué à ${semblables} opération(s) semblable(s)` : 'Retenu pour les prochaines fois');
+    rendre();
+  } else if (el.id === 'periode') {
+    periode = el.value;
+    rendre();
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.onglet) {
+    onglet = b.dataset.onglet;
+    confirmerEffacement = false;
+    rendre();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const act = b.dataset.action;
+  if (!act) return;
+  if (act === 'supprimer-article') etat.articles = etat.articles.filter((a) => a.id !== b.dataset.id);
+  else if (act === 'vider-pris') etat.articles = etat.articles.filter((a) => !a.pris);
+  else if (act === 'suggestion') {
+    const h = etat.historique[b.dataset.cle];
+    etat.articles.push({ id: uid(), cle: h.cle || null, nom: h.nom, ar: h.ar, rayon: h.rayon || 'autre', qte: null, pris: false, ajoute: Date.now() });
+  } else if (act === 'supprimer-op') etat.operations = etat.operations.filter((o) => o.id !== b.dataset.id);
+  else if (act === 'supprimer-regle') {
+    etat.memoire.regles.splice(+b.dataset.i, 1);
+    etat.operations = recategoriser(etat.operations, etat.memoire);
+  } else if (act === 'oublier-appris') {
+    etat.memoire.appris = Object.create(null);
+    etat.operations = recategoriser(etat.operations.map((o) => ({ ...o, manuel: false })), etat.memoire);
+  } else if (act === 'partage-liste') {
+    ajouterArticles(partage);
+    partage = null;
+  } else if (act === 'partage-ops') {
+    derniersIgnores = importerOperations(partage).ignorees;
+    partage = null;
+    onglet = 'depenses';
+  } else if (act === 'partage-ignorer') partage = null;
+  else if (act === 'copier-export') {
+    const t = $('#export');
+    t.select();
+    try { await navigator.clipboard.writeText(t.value); toast('Sauvegarde copiée'); } catch { document.execCommand('copy'); toast('Sauvegarde copiée'); }
+    return;
+  } else if (act === 'importer') {
+    try {
+      etat = importer($('#import').value);
+      setProduitsPerso(etat.produitsPerso);
+      toast('Sauvegarde importée');
+    } catch (err) {
+      toast(/^(Ce texte|Sauvegarde)/.test(err.message) ? err.message : 'Ce texte n’est pas une sauvegarde valide.');
+      return;
+    }
+  } else if (act === 'effacer') {
+    if (!confirmerEffacement) { confirmerEffacement = true; rendre(); return; }
+    etat = etatVide();
+    confirmerEffacement = false;
+    toast('Tout est effacé');
+  }
+  sauver();
+  rendre();
+});
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.SCORPION_FICHIER_UNIQUE) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+rendre();
+
+</script>
+</body>
+</html>

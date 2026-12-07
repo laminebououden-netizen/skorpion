@@ -1,0 +1,61 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { importer, exporter, migrer, etatVide } from '../src/lib/store.js';
+import { categoriser, apprendre } from '../src/lib/categories.js';
+
+const piege = '<img src=x onerror=alert(1)>';
+
+test('une sauvegarde piégée est nettoyée champ par champ', () => {
+  const e = importer(JSON.stringify({
+    app: 'scorpion',
+    version: piege,
+    articles: [{ id: piege, nom: 'Pain', rayon: piege, qte: piege, pris: 'oui' }],
+    operations: [
+      { id: 'a', date: piege, montant: -10, libelle: 'x' },
+      { id: 'b', date: '2026-12-05', heure: piege, montant: '-10', libelle: 'x' },
+      { id: 'c', date: '2026-12-05', heure: piege, montant: -10, libelle: 'x', cat: piege },
+    ],
+    memoire: { regles: [{ mot: 'Djezzy', cat: piege }], appris: { abc: piege } },
+    produitsPerso: { khobz: { fr: piege } },
+  }));
+  assert.equal(e.version, 1);
+  assert.match(e.articles[0].id, /^[a-z0-9]+$/);
+  assert.equal(e.articles[0].rayon, 'autre');
+  assert.equal(e.articles[0].qte, null);
+  assert.equal(e.articles[0].pris, false);
+  assert.equal(e.operations.length, 1); // date invalide et montant texte écartés
+  assert.equal(e.operations[0].heure, '');
+  assert.equal(e.operations[0].cat, 'autres');
+  assert.equal(e.memoire.regles[0].cat, 'autres');
+  assert.equal(e.memoire.appris.abc, 'autres');
+  assert.deepEqual(e.produitsPerso, {});
+});
+
+test('ni texte quelconque ni sauvegarde géante acceptés', () => {
+  assert.throws(() => importer('bonjour'), /sauvegarde Scorpion/);
+  assert.throws(() => importer(JSON.stringify({ app: 'autre' })), /sauvegarde Scorpion/);
+  assert.throws(() => importer('x'.repeat(5_000_001)), /trop grande/);
+});
+
+test('aucune pollution de prototype par les clés', () => {
+  const e = importer('{"app":"scorpion","historique":{"__proto__":{"n":1,"nom":"x"}},"memoire":{"appris":{"__proto__":"sante"}}}');
+  assert.equal(({}).n, undefined);
+  assert.equal(Object.getPrototypeOf(e.historique), null);
+  assert.equal(categoriser({ libelle: 'constructor', montant: -1 }, e.memoire).cat, 'autres');
+  const r = apprendre(e.memoire, { id: 'z', libelle: 'toString' }, 'sante', []);
+  assert.equal(categoriser({ libelle: 'constructor', montant: -1 }, r.memoire).cat, 'autres');
+});
+
+test('aller-retour sauvegarde sans perte', () => {
+  const e = etatVide();
+  e.articles.push({ id: 'abc', cle: 'pain', nom: 'Pain', rayon: 'pain', qte: 2, pris: false, ajoute: 1 });
+  e.operations.push({ id: 'x', date: '2026-12-05', heure: '14:32', libelle: 'Retrait', montant: -500, cat: 'especes', manuel: false });
+  const r = importer(exporter(e));
+  assert.equal(r.articles[0].nom, 'Pain');
+  assert.equal(r.operations[0].montant, -500);
+});
+
+test('données locales abîmées : on repart à vide sans planter', () => {
+  assert.deepEqual(migrer('n’importe quoi').articles, []);
+  assert.deepEqual(migrer([1, 2]).operations, []);
+});
