@@ -45,6 +45,13 @@ function contientMot(texte, mot) {
   return texte.includes(m);
 }
 
+// Un mot de règle doit désigner un commerçant ou un fournisseur : au moins deux lettres
+// une fois retirés les nombres, montants et devises (« 10000 », « 132 », « 1 500,00 DA » sont refusés).
+export function motRegleValide(mot) {
+  const reste = normalize(mot).replace(/[\d\s.,'’+-]+/g, ' ').replace(/(^|\s)(da|dzd|dinars?|دج|دينار)(?=\s|$)/g, ' ');
+  return (reste.match(/\p{L}/gu) || []).length >= 2;
+}
+
 // memoire = { regles: [{ mot, cat }], appris: { cleLibelle: cat } }
 export function categoriser(op, memoire = {}) {
   const t = normalize(op.libelle);

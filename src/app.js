@@ -2,11 +2,11 @@
 import { lireCourses, setProduitsPerso, reconnaitre } from './lib/courses.js';
 import { RAYONS } from './lib/lexique.js';
 import { lireOperations } from './lib/operations.js';
-import { CATEGORIES, CATEGORIE, categoriser, apprendre, recategoriser, resumeParCategorie } from './lib/categories.js';
+import { CATEGORIES, CATEGORIE, motRegleValide, categoriser, apprendre, recategoriser, resumeParCategorie } from './lib/categories.js';
 import { creerStore, exporter, importer, etatVide } from './lib/store.js';
 import { creerObservateur, resumerConstat, texteConstat, rapportRetour, appareilCourt, duree, TYPES_RETOUR, ECRANS, TAILLE_MAX_DESCRIPTION } from './lib/observateur.js';
 
-const VERSION_APPLI = '1.2.1';
+const VERSION_APPLI = '1.2.2';
 
 function stockageDisponible() {
   try {
@@ -152,7 +152,9 @@ function vueCourses() {
 
 function importerOperations(texte) {
   texte = String(texte).slice(0, TAILLE_MAX_SAISIE);
-  const { operations, ignorees } = lireOperations(texte);
+  const { operations, ignorees, motifs } = lireOperations(texte);
+  for (let i = 0; i < motifs.sansDate; i++) obs.evenement('ops-sans-date');
+  for (let i = 0; i < motifs.sansMontant; i++) obs.evenement('ops-sans-montant');
   const ids = new Set(etat.operations.map((o) => o.id));
   let nouvelles = 0;
   let doublons = 0;
@@ -399,6 +401,11 @@ document.addEventListener('submit', (e) => {
   } else if (e.target.id === 'form-regle') {
     const mot = $('#regle-mot').value.trim();
     if (!mot) return;
+    if (!motRegleValide(mot)) {
+      obs.evenement('regle-refusee');
+      toast('Écrivez un nom de commerçant ou de fournisseur, pas un montant. Pour ajouter des opérations, collez-les dans le cadre du haut.');
+      return;
+    }
     etat.memoire.regles.push({ mot, cat: $('#regle-cat').value });
     etat.operations = recategoriser(etat.operations, etat.memoire);
     sauver();

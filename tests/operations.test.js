@@ -96,3 +96,11 @@ test('résumé par catégorie', () => {
   assert.equal(r.entrees, 1000);
   assert.deepEqual(r.lignes.map((l) => l.cat), ['sante', 'courses']);
 });
+
+test('motifs d’échec comptés sans le texte : sans date, sans montant', () => {
+  assert.deepEqual(lireOperations('10000').motifs, { sansDate: 1, sansMontant: 1 });
+  const r = lireOperations('05/12/2026 Superette');
+  assert.equal(r.operations.length, 0);
+  assert.equal(r.motifs.sansMontant, 1);
+  assert.equal(r.motifs.sansDate, 0);
+});

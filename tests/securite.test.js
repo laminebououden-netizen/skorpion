@@ -65,3 +65,11 @@ test('un article emoji est gardé dans la liste et les suggestions', () => {
   assert.deepEqual(e.articles.map((a) => a.nom), ['😭', 'Pain']);
   assert.deepEqual(Object.keys(e.historique), ['😭']);
 });
+
+test('règles : nombres et montants refusés, et purgés des anciennes données', async () => {
+  const { motRegleValide } = await import('../src/lib/categories.js');
+  for (const m of ['10000', '132', '1 500,00 DA', '2500 دج', '12.5', 'x']) assert.equal(motRegleValide(m), false, m);
+  for (const m of ['Superette Amine', 'Djezzy', 'سونلغاز', 'Station 3 Naftal']) assert.equal(motRegleValide(m), true, m);
+  const e = migrer({ memoire: { regles: [{ mot: '10000', cat: 'entrees' }, { mot: '132', cat: 'courses' }, { mot: 'Djezzy', cat: 'telephone' }] } });
+  assert.deepEqual(e.memoire.regles.map((r) => r.mot), ['Djezzy']);
+});

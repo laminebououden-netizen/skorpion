@@ -64,6 +64,20 @@ test('un article noté avant l’ajout au lexique est reconnu ensuite', () => {
   assert.equal(a.cle, 'moutarde');
   assert.equal(a.rayon, 'epicerie');
   assert.equal(a.qte, 2);
-  const inconnu = { id: 'y', cle: null, nom: 'fond delice', rayon: 'autre' };
+  const inconnu = { id: 'y', cle: null, nom: 'zzqx', rayon: 'autre' };
   assert.equal(reconnaitre(inconnu), inconnu);
+});
+
+test('liste réelle du 7 déc. : chaque article « Autres » trouve son groupe', () => {
+  const attendus = {
+    'gouda urg': ['Fromage', 'laitier', 'urg'], 'creme maitre': ['Crème fraîche', 'laitier'], chapelure: ['Chapelure', 'epicerie'],
+    camembert: ['Fromage', 'laitier'], tagliatelles: ['Pâtes', 'epicerie'], spaghettis: ['Pâtes', 'epicerie'], moutarde: ['Moutarde', 'epicerie'],
+    'سكالوب': ['Escalope', 'viande'], 'باطاطا': ['Pommes de terre', 'legumes'], 'menthe fraiche': ['Menthe', 'legumes'],
+    'fond delice': ['Fond délice', 'epicerie'], thons: ['Thon', 'epicerie'], 'dinde fumee': ['Charcuterie', 'viande'],
+  };
+  for (const [nom, [fr, rayon, detail]] of Object.entries(attendus)) {
+    const a = reconnaitre({ id: 'x', cle: null, nom, rayon: 'autre', pris: false });
+    assert.deepEqual([a.nom, a.rayon, a.detail], [fr, rayon, detail], nom);
+  }
+  assert.equal(reconnaitre({ id: 'e', cle: null, nom: '😭', rayon: 'autre' }).nom, '😭');
 });

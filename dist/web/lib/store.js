@@ -1,6 +1,6 @@
 // Stockage sur le téléphone uniquement. Aucune donnée ne quitte l'appareil.
 // V1 : localStorage. Plus tard : base chiffrée (SQLCipher via le paquet Android) derrière la même interface.
-import { CATEGORIE } from './categories.js';
+import { CATEGORIE, motRegleValide } from './categories.js';
 import { RAYONS } from './lexique.js';
 
 export const VERSION_DONNEES = 1;
@@ -81,7 +81,7 @@ export function migrer(etat) {
     memoire: {
       regles: liste(memoire.regles, LIMITES.regles)
         .map((r) => ({ mot: texte(objet(r).mot, 100).trim(), cat: cat(objet(r).cat) }))
-        .filter((r) => r.mot),
+        .filter((r) => r.mot && motRegleValide(r.mot)), // purge les règles « 10000 », « 132 » des versions précédentes
       appris,
     },
     produitsPerso: {},

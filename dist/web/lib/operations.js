@@ -216,11 +216,14 @@ export function lireOperations(texte) {
     .map((l) => analyserLigne(l, avecDevise));
   const operations = [];
   const ignorees = [];
+  const motifs = { sansDate: 0, sansMontant: 0 }; // pourquoi un passage n'a pas été lu (compté, sans son texte)
   const vus = new Map();
   for (const g of grouper(lignes)) {
     const date = g.lignes.flatMap((l) => l.dates)[0]?.date;
     const montant = g.lignes.flatMap((l) => l.principaux)[0];
     if (!date || !montant) {
+      if (!date) motifs.sansDate++;
+      if (!montant) motifs.sansMontant++;
       ignorees.push(g.lignes.map((l) => l.brute).join(' '));
       continue;
     }
@@ -232,5 +235,5 @@ export function lireOperations(texte) {
     vus.set(base, n);
     operations.push({ id: `${base}#${n}`, date, heure, libelle, montant: sens * montant.valeur });
   }
-  return { operations, ignorees };
+  return { operations, ignorees, motifs };
 }

@@ -192,8 +192,9 @@ const P = [
   ['lait', 'Lait', 'حليب', 'laitier', 'hlib', 'halib', '7lib', '7leb', 'hleb', 'lait', 'حليب', 'lben', 'sachet de lait', 'ساشي حليب'],
   ['lben', 'Lben', 'لبن', 'laitier', 'lben', 'leben', 'لبن', 'raib', 'rayeb', 'رايب'],
   ['oeufs', 'Œufs', 'بيض', 'laitier', 'bid', 'baid', 'beid', 'oeuf', 'oeufs', 'œufs', 'بيض', 'بيضات'],
-  ['fromage', 'Fromage', 'فرماج', 'laitier', 'fromage', 'formage', 'fermage', 'frmaj', 'فرماج', 'جبن', 'jben', 'portion', 'vache qui rit'],
+  ['fromage', 'Fromage', 'فرماج', 'laitier', 'fromage', 'formage', 'fermage', 'frmaj', 'فرماج', 'جبن', 'jben', 'portion', 'vache qui rit', 'gouda', 'camembert', 'emmental', 'edam', 'cheddar', 'mozzarella', 'kiri', 'fromage rouge', 'fromage rapé', 'fromage rape', 'gruyere', 'gruyère', 'كامومبير', 'قودا'],
   ['yaourt', 'Yaourts', 'ياوورت', 'laitier', 'yaourt', 'yaourts', 'yawourt', 'yogourt', 'danone', 'ياوورت', 'ياغورت'],
+  ['creme', 'Crème fraîche', 'كريمة', 'laitier', 'creme', 'crème', 'creme fraiche', 'crème fraîche', 'creme maitre', 'crème maître', 'creme liquide', 'crème liquide', 'كريمة', 'كريم فريش'],
   ['beurre', 'Beurre', 'زبدة', 'laitier', 'beurre', 'zebda', 'zabda', 'زبدة', 'smen', 'سمن', 'margarine'],
   ['sucre', 'Sucre', 'سكر', 'epicerie', 'sokkar', 'sukkar', 'sucre', 'سكر', 'سكّر'],
   ['cafe', 'Café', 'قهوة', 'epicerie', 'kahwa', 'qahwa', '9ahwa', 'kahoua', 'café', 'cafe', 'قهوة', 'facto'],
@@ -221,6 +222,8 @@ const P = [
   ['thon', 'Thon', 'تون', 'epicerie', 'thon', 'thons', 'تون', 'تن'],
   ['mayonnaise', 'Mayonnaise', 'مايونيز', 'epicerie', 'mayonnaise', 'mayo', 'مايونيز', 'ketchup', 'harissa', 'هريسة'],
   ['moutarde', 'Moutarde', 'خردل', 'epicerie', 'moutarde', 'moutard', 'mostarda', 'خردل', 'موتارد'],
+  ['chapelure', 'Chapelure', 'شابلور', 'epicerie', 'chapelure', 'chaplure', 'شابلور', 'pain rapé', 'pain rape'],
+  ['fond_delice', 'Fond délice', 'فون ديليس', 'epicerie', 'fond delice', 'fond délice', 'فون ديليس'],
   ['levure', 'Levure', 'خميرة', 'epicerie', 'levure', 'khmira', 'خميرة'],
   ['vinaigre', 'Vinaigre', 'خل', 'epicerie', 'vinaigre', 'khal', 'خل'],
   ['tomates', 'Tomates', 'طماطم', 'legumes', 'tomate', 'tomates', 'tmatem', 'tomatem', '6ma6em', 'طماطم', 'طماطيم', 'طماطيش', 'tomatich'],
@@ -484,11 +487,14 @@ function lireOperations(texte) {
     .map((l) => analyserLigne(l, avecDevise));
   const operations = [];
   const ignorees = [];
+  const motifs = { sansDate: 0, sansMontant: 0 }; // pourquoi un passage n'a pas été lu (compté, sans son texte)
   const vus = new Map();
   for (const g of grouper(lignes)) {
     const date = g.lignes.flatMap((l) => l.dates)[0]?.date;
     const montant = g.lignes.flatMap((l) => l.principaux)[0];
     if (!date || !montant) {
+      if (!date) motifs.sansDate++;
+      if (!montant) motifs.sansMontant++;
       ignorees.push(g.lignes.map((l) => l.brute).join(' '));
       continue;
     }
@@ -500,7 +506,7 @@ function lireOperations(texte) {
     vus.set(base, n);
     operations.push({ id: `${base}#${n}`, date, heure, libelle, montant: sens * montant.valeur });
   }
-  return { operations, ignorees };
+  return { operations, ignorees, motifs };
 }
 
 // ---- lib/courses.js
@@ -617,9 +623,11 @@ function morceaux(texte) {
 function reconnaitre(a) {
   if (!a || a.cle) return a;
   const lus = lireCourses(a.nom);
-  if (lus.length !== 1 || !lus[0].cle || lus[0].detail) return a;
+  if (lus.length !== 1 || !lus[0].cle) return a;
   const p = lus[0];
-  return { ...a, cle: p.cle, nom: p.nom, ar: p.ar, rayon: p.rayon };
+  const r = { ...a, cle: p.cle, nom: p.nom, ar: p.ar, rayon: p.rayon };
+  if (p.detail && !a.detail) r.detail = p.detail; // « gouda urg » → Fromage, détail « urg »
+  return r;
 }
 
 function lireCourses(texte) {
@@ -745,6 +753,13 @@ function contientMot(texte, mot) {
   if (m.endsWith(' ')) return (' ' + texte + ' ').includes(' ' + m);
   if (/^[a-z0-9 ]+$/.test(m)) return new RegExp(`(^|[^a-z0-9])${m.replace(/ /g, '\\s+')}([^a-z0-9]|$)`).test(texte);
   return texte.includes(m);
+}
+
+// Un mot de règle doit désigner un commerçant ou un fournisseur : au moins deux lettres
+// une fois retirés les nombres, montants et devises (« 10000 », « 132 », « 1 500,00 DA » sont refusés).
+function motRegleValide(mot) {
+  const reste = normalize(mot).replace(/[\d\s.,'’+-]+/g, ' ').replace(/(^|\s)(da|dzd|dinars?|دج|دينار)(?=\s|$)/g, ' ');
+  return (reste.match(/\p{L}/gu) || []).length >= 2;
 }
 
 // memoire = { regles: [{ mot, cat }], appris: { cleLibelle: cat } }
@@ -878,7 +893,7 @@ function migrer(etat) {
     memoire: {
       regles: liste(memoire.regles, LIMITES.regles)
         .map((r) => ({ mot: texte(objet(r).mot, 100).trim(), cat: cat(objet(r).cat) }))
-        .filter((r) => r.mot),
+        .filter((r) => r.mot && motRegleValide(r.mot)), // purge les règles « 10000 », « 132 » des versions précédentes
       appris,
     },
     produitsPerso: {},
@@ -934,6 +949,9 @@ const EVENEMENTS = {
   'courses-vide': 'Phrase de courses sans article reconnu',
   'ops-non-comprises': 'Collage d’opérations avec passages non compris',
   'ops-aucune': 'Collage d’opérations sans aucune opération lue',
+  'ops-sans-date': 'Passage d’opération sans date reconnue',
+  'ops-sans-montant': 'Passage d’opération sans montant reconnu',
+  'regle-refusee': 'Règle refusée (nombre ou montant au lieu d’un nom)',
   'import-refuse': 'Sauvegarde refusée',
   'partage-recu': 'Texte reçu par Partager',
   'rapport-prepare': 'Signalement préparé',
@@ -1280,7 +1298,7 @@ function rapportRetour({ type, ecran, description, constat, appareil, date, vers
 // ---- app.js
 // Écrans de Scorpion V1 : Lqadya (liste de courses), Masrouf (dépenses), Réglages, Signaler (retours).
 
-const VERSION_APPLI = '1.2.1';
+const VERSION_APPLI = '1.2.2';
 
 function stockageDisponible() {
   try {
@@ -1426,7 +1444,9 @@ function vueCourses() {
 
 function importerOperations(texte) {
   texte = String(texte).slice(0, TAILLE_MAX_SAISIE);
-  const { operations, ignorees } = lireOperations(texte);
+  const { operations, ignorees, motifs } = lireOperations(texte);
+  for (let i = 0; i < motifs.sansDate; i++) obs.evenement('ops-sans-date');
+  for (let i = 0; i < motifs.sansMontant; i++) obs.evenement('ops-sans-montant');
   const ids = new Set(etat.operations.map((o) => o.id));
   let nouvelles = 0;
   let doublons = 0;
@@ -1673,6 +1693,11 @@ document.addEventListener('submit', (e) => {
   } else if (e.target.id === 'form-regle') {
     const mot = $('#regle-mot').value.trim();
     if (!mot) return;
+    if (!motRegleValide(mot)) {
+      obs.evenement('regle-refusee');
+      toast('Écrivez un nom de commerçant ou de fournisseur, pas un montant. Pour ajouter des opérations, collez-les dans le cadre du haut.');
+      return;
+    }
     etat.memoire.regles.push({ mot, cat: $('#regle-cat').value });
     etat.operations = recategoriser(etat.operations, etat.memoire);
     sauver();

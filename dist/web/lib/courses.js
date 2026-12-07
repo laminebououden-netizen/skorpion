@@ -113,9 +113,11 @@ function morceaux(texte) {
 export function reconnaitre(a) {
   if (!a || a.cle) return a;
   const lus = lireCourses(a.nom);
-  if (lus.length !== 1 || !lus[0].cle || lus[0].detail) return a;
+  if (lus.length !== 1 || !lus[0].cle) return a;
   const p = lus[0];
-  return { ...a, cle: p.cle, nom: p.nom, ar: p.ar, rayon: p.rayon };
+  const r = { ...a, cle: p.cle, nom: p.nom, ar: p.ar, rayon: p.rayon };
+  if (p.detail && !a.detail) r.detail = p.detail; // « gouda urg » → Fromage, détail « urg »
+  return r;
 }
 
 export function lireCourses(texte) {
