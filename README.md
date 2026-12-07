@@ -9,7 +9,7 @@ Tout reste sur le téléphone : l'appli n'a aucune connexion réseau (règle `co
   menu ⋮ › « Ajouter à l'écran d'accueil ». Scorpion apparaît ensuite dans la liste du bouton Partager.
 
 ## Commandes
-- `npm test` : tests des deux lecteurs de texte (Node 20+ ; aucune dépendance).
+- `npm test` : tests des lecteurs de texte, de la sécurité et de l’observateur (Node 20+ ; aucune dépendance).
 - `npm run build` : construit `dist/web/` et `dist/scorpion.html`.
 
 ## Fichiers
@@ -19,7 +19,18 @@ Tout reste sur le téléphone : l'appli n'a aucune connexion réseau (règle `co
 - `src/lib/operations.js` : lecture des opérations collées (historique BaridiMob, SMS de la Poste).
 - `src/lib/categories.js` : catégories, règles intégrées, apprentissage des corrections.
 - `src/lib/store.js` : stockage local, sauvegarde par texte.
-- `src/app.js` : écrans Lqadya, Masrouf, Réglages.
+- `src/lib/observateur.js` : observateur d'usage (clics, temps par écran, latence, erreurs) et rapport de signalement.
+- `src/app.js` : écrans Lqadya, Masrouf, Réglages, Signaler.
+
+## Observateur d'usage et signalements (V1.1)
+- **Constat d'usage** (Réglages) : visites, temps par écran, nombre d'actions par bouton, temps de réaction (moyenne, max, médiane),
+  actions lentes (≥ 500 ms), clics répétés (3 en 1 s sur le même bouton), lectures sans résultat, erreurs JavaScript.
+  Demandé à la première ouverture (« Oui, compter » / « Non merci »), désactivable à tout moment, remis à zéro par « Tout effacer ».
+- Ne compte **que des chiffres et des noms de boutons écrits dans le code**, jamais un article, un montant, un libellé, un SMS
+  ou un texte partagé. Les messages d'erreur sont expurgés (passages entre guillemets, chiffres et lettres arabes retirés).
+- **Signaler** (bouton en haut) : type (dysfonctionnement ou proposition), écran concerné, description, constat joint si l'utilisateur le veut.
+  Le rapport s'affiche en entier, puis part par la feuille de partage du téléphone vers l'appli que l'utilisateur choisit (WhatsApp, e-mail…),
+  ou se copie. Scorpion n'envoie rien lui-même.
 
 Voir `SECURITE.md` pour la revue de sécurité et `ARCHITECTURE.md` pour la suite (paquet Android, SMS, notifications, synchronisation).
 

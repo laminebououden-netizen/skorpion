@@ -7,6 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1f3d2b">
 <title>Scorpion</title>
+<meta name="claude:search" content="Appli de liste de courses et de suivi des dépenses en darija, français et arabe, qui garde tout sur le téléphone. On écrit ses courses comme on parle, on colle ses opérations de carte pour voir où part l’argent, et on peut signaler un problème ou proposer une idée. Écran de téléphone vert foncé avec trois onglets en bas.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -14,7 +15,10 @@
 <body>
 <header class="haut">
   <div class="marque"><span class="logo" aria-hidden="true">🦂</span> Scorpion</div>
-  <div class="prive" title="Rien n'est envoyé : ni à une banque, ni à un serveur.">🔒 Tout reste sur ce téléphone</div>
+  <div class="droite">
+    <div class="prive" title="Rien n'est envoyé : ni à une banque, ni à un serveur.">🔒 Tout reste sur ce téléphone</div>
+    <button class="signaler" data-onglet="retour" aria-label="Signaler un problème ou proposer une idée">💬 Signaler</button>
+  </div>
 </header>
 <main id="app"></main>
 <nav class="onglets" role="tablist">

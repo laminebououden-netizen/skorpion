@@ -1,9 +1,12 @@
-// Écrans de Scorpion V1 : Lqadya (liste de courses), Masrouf (dépenses), Réglages.
+// Écrans de Scorpion V1 : Lqadya (liste de courses), Masrouf (dépenses), Réglages, Signaler (retours).
 import { lireCourses, setProduitsPerso } from './lib/courses.js';
 import { RAYONS } from './lib/lexique.js';
 import { lireOperations } from './lib/operations.js';
 import { CATEGORIES, CATEGORIE, categoriser, apprendre, recategoriser, resumeParCategorie } from './lib/categories.js';
 import { creerStore, exporter, importer, etatVide } from './lib/store.js';
+import { creerObservateur, resumerConstat, texteConstat, rapportRetour, appareilCourt, duree, TYPES_RETOUR, ECRANS, TAILLE_MAX_DESCRIPTION } from './lib/observateur.js';
+
+const VERSION_APPLI = '1.1';
 
 function stockageDisponible() {
   try {
@@ -16,12 +19,16 @@ function stockageDisponible() {
   }
 }
 
-const store = creerStore(stockageDisponible());
+const stockage = stockageDisponible();
+const store = creerStore(stockage);
+const obs = creerObservateur(stockage); // métriques d'usage anonymes, sur ce téléphone seulement
 let etat = store.charger();
 let onglet = 'courses';
 let periode = null; // 'AAAA-MM' ou 'tout'
 let partage = lirePartage();
 let confirmerEffacement = false;
+let ecranAvantRetour = 'courses';
+let retour = { type: 'bug', ecran: 'courses', description: '', joindre: true, rapport: null };
 setProduitsPerso(etat.produitsPerso);
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -75,7 +82,7 @@ function ajouterArticles(texte) {
     ajoutes++;
   }
   sauver();
-  if (!lus.length) toast('Je n’ai trouvé aucun article.');
+  if (!lus.length) { toast('Je n’ai trouvé aucun article.'); obs.evenement('courses-vide'); }
   else toast(`${ajoutes} article${ajoutes > 1 ? 's' : ''} ajouté${ajoutes > 1 ? 's' : ''} : ${lus.map((a) => a.nom).join(', ')}`);
   return lus.length;
 }
@@ -96,6 +103,7 @@ function vueCourses() {
   for (const a of etat.articles) (groupes[a.rayon || 'autre'] ||= []).push(a);
   const sug = suggestions();
   return `
+    ${obs.donnees.actif === null ? bandeauConsentement() : ''}
     ${partage ? `<div class="bandeau"><p><b>Texte partagé :</b> <span dir="auto">${esc(partage.slice(0, 280))}</span></p>
       <div class="rangee"><button data-action="partage-liste">Ajouter à la liste</button>
       <button class="second" data-action="partage-ops">Lire comme opérations</button>
@@ -139,6 +147,8 @@ function importerOperations(texte) {
   }
   etat.operations.sort((a, b) => (b.date + b.heure).localeCompare(a.date + a.heure));
   if (nouvelles) periode = operations[0].date.slice(0, 7);
+  if (ignorees.length) obs.evenement('ops-non-comprises');
+  if (!operations.length) obs.evenement('ops-aucune');
   sauver();
   const parts = [`${nouvelles} opération${nouvelles > 1 ? 's' : ''} ajoutée${nouvelles > 1 ? 's' : ''}`];
   if (doublons) parts.push(`${doublons} déjà importée${doublons > 1 ? 's' : ''}`);
@@ -234,19 +244,129 @@ function vueReglages() {
       <textarea id="import" style="min-height:60px;font-size:.75rem" aria-label="Sauvegarde à importer"></textarea>
       <div class="rangee" style="margin-top:8px"><span></span><button data-action="importer">Importer</button></div>
     </div>
+    ${carteConstat()}
     <div class="carte">
       <h2>Tout effacer</h2>
-      <div class="rangee"><span class="aide">Liste, opérations et règles apprises.</span>
+      <div class="rangee"><span class="aide">Liste, opérations, règles apprises et constat d’usage.</span>
       <button class="${confirmerEffacement ? 'danger' : 'second'}" data-action="effacer">${confirmerEffacement ? 'Confirmer l’effacement' : 'Effacer'}</button></div>
     </div>
-    <p class="aide" style="text-align:center">Scorpion V1 · données version ${esc(etat.version)}</p>`;
+    <p class="aide" style="text-align:center">Scorpion ${VERSION_APPLI} · données version ${esc(etat.version)}</p>`;
+}
+
+/* ---------- Observateur d'usage et retours ---------- */
+
+function bandeauConsentement() {
+  return `<div class="bandeau">
+    <p><b>Aider à améliorer Scorpion ?</b></p>
+    <p class="aide" style="margin-top:0">Scorpion peut compter, sur ce téléphone seulement, vos clics, le temps passé sur chaque écran, la lenteur des actions et les erreurs.
+    Jamais ce que vous écrivez : ni articles, ni montants, ni noms, ni messages. Rien n’est envoyé : vous pourrez joindre ces chiffres à un signalement, si vous le voulez.
+    Modifiable dans Réglages.</p>
+    <div class="rangee"><button data-action="constat-oui">Oui, compter</button><button class="second" data-action="constat-non">Non merci</button></div></div>`;
+}
+
+function carteConstat() {
+  const actif = obs.actif();
+  const r = resumerConstat(obs.donnees);
+  const lignes = (xs, f) => xs.map((x) => `<li>${f(x)}</li>`).join('');
+  return `
+    <div class="carte" id="constat">
+      <h2>Constat d’usage</h2>
+      <label class="choix"><input type="checkbox" data-action="constat-actif" ${actif ? 'checked' : ''}> Compter l’usage (clics, temps, lenteurs, erreurs) sur ce téléphone</label>
+      <p class="aide">Seulement des chiffres et des noms de boutons, jamais ce que vous écrivez. Rien ne quitte le téléphone sauf si vous le joignez à un signalement.</p>
+      ${r.sessions || r.clics ? `
+      <div class="chiffres">
+        <div><b>${r.sessions}</b>visites</div><div><b>${esc(duree(r.tempsTotal))}</b>d’utilisation</div>
+        <div><b>${r.clics}</b>actions</div><div><b>${esc(r.latenceMediane ?? '—')}</b>réaction médiane</div>
+        <div><b>${r.actionsLentes}</b>actions lentes</div><div><b>${r.erreurs.reduce((s, e) => s + e.n, 0)}</b>erreurs</div>
+      </div>
+      ${r.ecrans.length ? `<h3>Temps par écran</h3><ul class="mesures">${lignes(r.ecrans, (e) => `<span>${esc(e.nom)}</span><span>${e.visites}× · ${esc(duree(e.ms))}</span>`)}</ul>` : ''}
+      ${r.actions.length ? `<h3>Actions</h3><ul class="mesures">${lignes(r.actions.slice(0, 12), (a) => `<span>${esc(a.nom)}</span><span>${a.n}× · moy. ${a.moyenne} ms · max ${a.max} ms</span>`)}</ul>` : ''}
+      ${r.repetes.length ? `<h3>Clics répétés</h3><ul class="mesures">${lignes(r.repetes, (x) => `<span>${esc(x.nom)}</span><span>${x.n}×</span>`)}</ul>` : ''}
+      ${r.evenements.length ? `<h3>Événements</h3><ul class="mesures">${lignes(r.evenements, (x) => `<span>${esc(x.nom)}</span><span>${x.n}×</span>`)}</ul>` : ''}
+      ${r.erreurs.length ? `<h3>Erreurs</h3><ul class="mesures">${lignes(r.erreurs, (e) => `<span>${esc(e.type)} ${esc(e.msg)} <small>${esc(e.ou)}</small></span><span>${e.n}×</span>`)}</ul>` : ''}
+      <div class="rangee" style="margin-top:10px"><span class="aide">Depuis le ${esc(new Date(r.depuis).toLocaleDateString('fr-DZ'))}</span><button class="second" data-action="constat-zero">Remettre à zéro</button></div>`
+      : `<p class="vide">${actif ? 'Rien de compté pour l’instant.' : 'Le comptage est désactivé.'}</p>`}
+    </div>`;
+}
+
+function vueRetour() {
+  const opt = (obj, choisi) => Object.entries(obj).map(([k, v]) => `<option value="${esc(k)}" ${k === choisi ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  return `
+    <div class="carte">
+      <h2>Signaler ou proposer</h2>
+      <p class="aide" style="margin-top:0">Quelque chose ne marche pas, ou vous avez une idée ? Décrivez-la : Scorpion prépare un rapport que vous relisez, puis envoyez vous-même (WhatsApp, e-mail…).</p>
+      <form id="form-retour">
+        <div class="puces" role="radiogroup" aria-label="Type">${Object.entries(TYPES_RETOUR).map(([k, v]) => `<button type="button" class="puce ${retour.type === k ? 'choisie' : ''}" role="radio" aria-checked="${retour.type === k}" data-action="retour-type" data-type="${k}">${k === 'bug' ? '🐞' : '💡'} ${esc(v)}</button>`).join('')}</div>
+        <label class="aide" for="retour-ecran" style="display:block;margin-top:10px">Écran concerné</label>
+        <select id="retour-ecran">${opt({ courses: ECRANS.courses, depenses: ECRANS.depenses, reglages: ECRANS.reglages, autre: 'Autre' }, retour.ecran)}</select>
+        <label class="aide" for="retour-description" style="display:block;margin-top:10px">${retour.type === 'bug' ? 'Ce qui s’est passé, et ce que vous attendiez' : 'Votre proposition'}</label>
+        <textarea id="retour-description" dir="auto" maxlength="${TAILLE_MAX_DESCRIPTION}" placeholder="${retour.type === 'bug' ? 'Ex. : j’ai collé un SMS de la Poste, rien ne s’est ajouté.' : 'Ex. : pouvoir partager la liste avec ma femme.'}">${esc(retour.description)}</textarea>
+        <p class="aide">N’écrivez pas de code secret ni de numéro de carte.</p>
+        <label class="choix"><input type="checkbox" id="retour-joindre" ${retour.joindre && obs.actif() ? 'checked' : ''} ${obs.actif() ? '' : 'disabled'}> Joindre le constat d’usage (chiffres anonymes)${obs.actif() ? '' : ' · comptage désactivé'}</label>
+        <div class="rangee" style="margin-top:10px"><button type="button" class="lien" data-action="retour-fermer">Annuler</button><button type="submit">Préparer le rapport</button></div>
+      </form>
+    </div>
+    ${retour.rapport ? `
+    <div class="carte" id="rapport">
+      <h2>Rapport prêt</h2>
+      <p class="aide" style="margin-top:0">Voici exactement ce qui sera partagé. Rien n’est envoyé tant que vous ne choisissez pas une appli.</p>
+      <textarea id="rapport-texte" readonly style="min-height:200px;font-size:.78rem">${esc(retour.rapport)}</textarea>
+      <div class="rangee" style="margin-top:8px"><button class="second" data-action="rapport-copier">Copier</button><button data-action="rapport-partager">Partager</button></div>
+    </div>` : ''}`;
+}
+
+function lireFormRetour() {
+  retour.ecran = $('#retour-ecran')?.value || retour.ecran;
+  retour.description = ($('#retour-description')?.value ?? retour.description).slice(0, TAILLE_MAX_DESCRIPTION);
+  const j = $('#retour-joindre');
+  if (j && !j.disabled) retour.joindre = j.checked;
+}
+
+function preparerRapport() {
+  lireFormRetour();
+  obs.sauver();
+  retour.rapport = rapportRetour({
+    type: retour.type,
+    ecran: retour.ecran,
+    description: retour.description,
+    constat: retour.joindre && obs.actif() ? texteConstat(resumerConstat(obs.donnees)) : null,
+    appareil: appareilCourt(navigator.userAgent, screen.width, screen.height),
+    date: Date.now(),
+    version: `${VERSION_APPLI} (données v${etat.version})`,
+  });
+  obs.evenement('rapport-prepare');
+}
+
+async function copierTexte(t) {
+  try { await navigator.clipboard.writeText(t); } catch {
+    const z = document.createElement('textarea');
+    z.value = t;
+    document.body.append(z);
+    z.select();
+    document.execCommand('copy');
+    z.remove();
+  }
+}
+
+// Partager : feuille de partage du téléphone. Le texte part seulement vers l'appli que l'utilisateur choisit.
+async function partagerTexte(t) {
+  if (/ScorpionAndroid\//.test(navigator.userAgent)) { // paquet Android : la vue web passe la main à Android
+    location.href = 'scorpion://partager?t=' + encodeURIComponent(t);
+    return 'partage';
+  }
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Scorpion · retour', text: t }); return 'partage'; } catch (e) { if (e?.name === 'AbortError') return 'annule'; }
+  }
+  await copierTexte(t);
+  return 'copie';
 }
 
 /* ---------- Rendu et actions ---------- */
 
 function rendre() {
-  $('#app').innerHTML = onglet === 'courses' ? vueCourses() : onglet === 'depenses' ? vueDepenses() : vueReglages();
+  $('#app').innerHTML = onglet === 'courses' ? vueCourses() : onglet === 'depenses' ? vueDepenses() : onglet === 'retour' ? vueRetour() : vueReglages();
   for (const b of document.querySelectorAll('.onglets button')) b.setAttribute('aria-selected', String(b.dataset.onglet === onglet));
+  obs.ecran(onglet);
 }
 
 document.addEventListener('submit', (e) => {
@@ -267,6 +387,12 @@ document.addEventListener('submit', (e) => {
     sauver();
     toast('Règle ajoutée et appliquée');
     rendre();
+  } else if (e.target.id === 'form-retour') {
+    lireFormRetour();
+    if (!retour.description.trim()) { toast('Décrivez en quelques mots, s’il vous plaît.'); $('#retour-description').focus(); return; }
+    preparerRapport();
+    rendre();
+    $('#rapport')?.scrollIntoView({ behavior: 'smooth' });
   }
 });
 
@@ -299,6 +425,14 @@ document.addEventListener('change', (e) => {
     const semblables = r.semblables;
     toast(semblables > 0 ? `Retenu, et appliqué à ${semblables} opération(s) semblable(s)` : 'Retenu pour les prochaines fois');
     rendre();
+  } else if (el.dataset.action === 'constat-actif') {
+    obs.consentir(el.checked);
+    toast(el.checked ? 'Comptage activé, sur ce téléphone seulement' : 'Comptage désactivé');
+    rendre();
+  } else if (el.id === 'retour-joindre' || el.id === 'retour-ecran') {
+    lireFormRetour();
+    retour.rapport = null;
+    rendre();
   } else if (el.id === 'periode') {
     periode = el.value;
     rendre();
@@ -309,6 +443,10 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.onglet) {
+    if (b.dataset.onglet === 'retour' && onglet !== 'retour') {
+      ecranAvantRetour = onglet;
+      retour = { type: 'bug', ecran: onglet === 'reglages' || onglet === 'depenses' ? onglet : 'courses', description: '', joindre: true, rapport: null };
+    }
     onglet = b.dataset.onglet;
     confirmerEffacement = false;
     rendre();
@@ -337,6 +475,35 @@ document.addEventListener('click', async (e) => {
     partage = null;
     onglet = 'depenses';
   } else if (act === 'partage-ignorer') partage = null;
+  else if (act === 'constat-oui' || act === 'constat-non') {
+    obs.consentir(act === 'constat-oui');
+    toast(act === 'constat-oui' ? 'Merci. Rien ne quitte le téléphone.' : 'Compris, rien ne sera compté.');
+    rendre();
+    return;
+  } else if (act === 'constat-zero') {
+    obs.reinitialiser();
+    toast('Constat remis à zéro');
+    rendre();
+    return;
+  } else if (act === 'retour-type') {
+    lireFormRetour();
+    retour.type = b.dataset.type === 'idee' ? 'idee' : 'bug';
+    retour.rapport = null;
+    rendre();
+    return;
+  } else if (act === 'retour-fermer') {
+    onglet = ecranAvantRetour;
+    rendre();
+    return;
+  } else if (act === 'rapport-copier') {
+    await copierTexte(retour.rapport);
+    toast('Rapport copié');
+    return;
+  } else if (act === 'rapport-partager') {
+    const r = await partagerTexte(retour.rapport);
+    if (r === 'copie') toast('Partage indisponible ici : rapport copié, collez-le dans un message.');
+    return;
+  }
   else if (act === 'copier-export') {
     const t = $('#export');
     t.select();
@@ -349,11 +516,13 @@ document.addEventListener('click', async (e) => {
       toast('Sauvegarde importée');
     } catch (err) {
       toast(/^(Ce texte|Sauvegarde)/.test(err.message) ? err.message : 'Ce texte n’est pas une sauvegarde valide.');
+      obs.evenement('import-refuse');
       return;
     }
   } else if (act === 'effacer') {
     if (!confirmerEffacement) { confirmerEffacement = true; rendre(); return; }
     etat = etatVide();
+    obs.oublier();
     confirmerEffacement = false;
     toast('Tout est effacé');
   }
@@ -364,6 +533,7 @@ document.addEventListener('click', async (e) => {
 // Paquet Android : le texte reçu par le bouton Partager arrive ici.
 window.scorpionPartage = (t) => {
   partage = String(t ?? '').trim().slice(0, 200_000) || null;
+  if (partage) obs.evenement('partage-recu');
   onglet = 'courses';
   rendre();
   window.scrollTo(0, 0);
@@ -373,4 +543,35 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !win
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
+/* ---------- Observateur : mesures prises autour des actions, sans rien lire de leur contenu ---------- */
+
+// Nom d'une commande : seulement des identifiants écrits dans le code (onglet, data-action, id de formulaire ou de liste).
+function nomCommande(cible, type) {
+  if (type === 'submit') return cible.id ? 'envoi-' + cible.id.replace(/^form-/, '') : null;
+  const el = cible.closest?.('button, input, select');
+  if (!el || (type === 'click' && el.tagName !== 'BUTTON')) return null; // case, liste : comptées par « change »
+  if (el.dataset.onglet) return 'onglet-' + el.dataset.onglet;
+  if (el.dataset.action) return el.dataset.action;
+  if (type === 'change' && el.id) return 'choix-' + el.id;
+  return null; // bouton d'envoi : compté par l'envoi du formulaire
+}
+
+function mesurer(e) {
+  if (!obs.actif()) return;
+  const nom = nomCommande(e.target, e.type);
+  if (!nom) return;
+  if (e.type === 'click') obs.clic(nom);
+  const debut = e.timeStamp > 0 && e.timeStamp <= performance.now() ? e.timeStamp : performance.now();
+  // L'image suivante est dessinée après le travail de l'action : on mesure le temps jusqu'à elle.
+  requestAnimationFrame(() => obs.action(nom, performance.now() - debut));
+}
+for (const t of ['click', 'submit', 'change']) document.addEventListener(t, mesurer, true);
+
+window.addEventListener('error', (e) => obs.erreur({ type: e.error?.name, message: e.message, source: e.filename, ligne: e.lineno, colonne: e.colno }));
+window.addEventListener('unhandledrejection', (e) => obs.erreur({ type: e.reason?.name || 'Promesse', message: e.reason?.message ?? '', source: '', ligne: 0, colonne: 0 }));
+document.addEventListener('visibilitychange', () => (document.hidden ? obs.pause() : obs.reprise()));
+window.addEventListener('pagehide', () => obs.sauver());
+setInterval(() => obs.sauver(), 15_000);
+
+obs.demarrer(onglet);
 rendre();

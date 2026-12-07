@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url';
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(racine, 'src');
 const dist = join(racine, 'dist');
-rmSync(dist, { recursive: true, force: true });
+rmSync(join(dist, 'web'), { recursive: true, force: true }); // les APK déjà fabriqués restent dans dist/
 mkdirSync(dist, { recursive: true });
 cpSync(src, join(dist, 'web'), { recursive: true });
 
-const ordre = ['lib/normalize.js', 'lib/lexique.js', 'lib/operations.js', 'lib/courses.js', 'lib/categories.js', 'lib/store.js', 'app.js'];
+const ordre = ['lib/normalize.js', 'lib/lexique.js', 'lib/operations.js', 'lib/courses.js', 'lib/categories.js', 'lib/store.js', 'lib/observateur.js', 'app.js'];
 const js = ordre
   .map((f) => `// ---- ${f}\n` + readFileSync(join(src, f), 'utf8')
     .replace(/^import .* from '.*';\n/gm, '')

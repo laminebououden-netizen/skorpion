@@ -11,6 +11,15 @@
 - **Clés piégées** (`__proto__`, `constructor`) sans effet : tables sans prototype et vérifications `Object.hasOwn`.
 - Tests : `tests/securite.test.js`.
 
+## Observateur d'usage et signalements (V1.1)
+- Rien n'est compté sans accord explicite ; l'accord se retire dans Réglages. Stockage à part (`scorpion.constat`), hors sauvegarde, effacé par « Tout effacer ».
+- Seuls des noms d'action fixés par le code sont acceptés (`^[a-z][a-z0-9-]{0,39}$`) : un texte saisi ne peut pas devenir un nom d'action.
+- Erreurs : type, message expurgé (guillemets, chiffres, lettres non latines retirés), fichier:ligne:colonne. Tailles bornées (80 actions, 20 erreurs, 30 jours).
+- Appareil dans le rapport : système et navigateur en version majeure, taille d'écran ; jamais le modèle exact.
+- Le rapport ne sort que par la feuille de partage, à l'initiative de l'utilisateur, après affichage complet. Dans l'APK, la page demande le partage
+  par l'adresse `scorpion://partager` ; `MainActivity` ouvre le sélecteur Android (texte limité à 20 000 caractères, Scorpion exclu de la liste).
+  Toujours aucune permission, aucune connexion. Tests : `tests/observateur.test.js`.
+
 ## Limites connues de la V1 (à traiter dans le paquet Android)
 - Les données sont stockées **en clair** dans le stockage du navigateur du téléphone. Une autre appli ne peut pas les lire
   (Android isole chaque appli), mais quelqu'un qui a le téléphone déverrouillé en main peut les voir.

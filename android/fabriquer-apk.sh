@@ -5,7 +5,7 @@
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"; RACINE="$ICI/.."
 OUTILS="${OUTILS:-$HOME/.cache/scorpion-outils}"; mkdir -p "$OUTILS"
-VCODE="${VCODE:-1}"; VNAME="${VNAME:-1.0}"
+VCODE="${VCODE:-2}"; VNAME="${VNAME:-1.1}"
 M=https://repo1.maven.org/maven2
 dl() { [ -s "$OUTILS/$2" ] || curl -fsSL -o "$OUTILS/$2" "$1"; }
 dl $M/com/google/android/android/4.1.1.4/android-4.1.1.4.jar android.jar
