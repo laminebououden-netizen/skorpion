@@ -20,3 +20,10 @@
   qui bloque déjà les connexions vers d'autres sites). Elle sert à essayer, pas à garder ses vraies données.
 - Les SMS et notifications ne sont pas encore lus : quand ils le seront (V2), seule l'expéditeur Algérie Poste sera retenu
   et le texte ne sortira jamais du téléphone.
+
+## Paquet Android (APK)
+- Aucune permission demandée, pas même Internet : le système bloque toute connexion de l'appli.
+- La vue web n'ouvre que les fichiers de l'appli ; toute autre adresse est refusée.
+- Texte reçu par Partager : limité à 200 000 caractères et transmis à la page sous forme de chaîne échappée.
+- `allowBackup=false` : les données ne partent pas dans la sauvegarde Google du téléphone.
+- Clé de signature : dans `scorpion-v1-sauvegardes/cle-android/` (dossier privé du projet). Garder une copie hors ligne.

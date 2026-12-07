@@ -1246,6 +1246,14 @@ document.addEventListener('click', async (e) => {
   rendre();
 });
 
+// Paquet Android : le texte reçu par le bouton Partager arrive ici.
+window.scorpionPartage = (t) => {
+  partage = String(t ?? '').trim().slice(0, 200_000) || null;
+  onglet = 'courses';
+  rendre();
+  window.scrollTo(0, 0);
+};
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.SCORPION_FICHIER_UNIQUE) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

@@ -22,3 +22,12 @@ Tout reste sur le téléphone : l'appli n'a aucune connexion réseau (règle `co
 - `src/app.js` : écrans Lqadya, Masrouf, Réglages.
 
 Voir `SECURITE.md` pour la revue de sécurité et `ARCHITECTURE.md` pour la suite (paquet Android, SMS, notifications, synchronisation).
+
+## APK Android
+- `android/fabriquer-apk.sh` fabrique `dist/scorpion-<version>.apk` sans le SDK Android complet
+  (outils pris sur Maven Central : android.jar API 16 pour compiler, dalvik-dx, apksig ; manifeste et ressources écrits par `android/outils/paquet.py`).
+- Variables : `SCORPION_KEYSTORE` (fichier .p12), `SCORPION_KEYSTORE_MDP`, et facultatif `VCODE` / `VNAME`.
+- L'appli Android ne demande **aucune permission** (pas même Internet) : Android lui interdit toute connexion.
+- Android 7.0 et plus. Signature v2. Sauvegarde Android désactivée (`allowBackup=false`).
+- `.github/workflows/apk.yml` refait l'APK sur GitHub (secrets `SCORPION_KEYSTORE_B64`, `SCORPION_KEYSTORE_MDP`).
+- **La clé de signature** est indispensable pour publier chaque mise à jour : sans elle, les téléphones refusent la nouvelle version.
