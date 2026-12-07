@@ -26,7 +26,6 @@ const liste = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 const objet = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const cat = (v) => (typeof v === 'string' && Object.hasOwn(CATEGORIE, v) ? v : 'autres');
 const rayon = (v) => (typeof v === 'string' && Object.hasOwn(RAYONS, v) ? v : 'autre');
-const aDesLettres = (s) => /[\p{L}\p{N}]/u.test(s); // un emoji seul n'est pas un article
 let compteur = 0;
 const idSur = (v) => (typeof v === 'string' && /^[a-z0-9]{1,40}$/.test(v) ? v : 'r' + Date.now().toString(36) + (compteur++).toString(36));
 
@@ -69,14 +68,14 @@ export function migrer(etat) {
   for (const [k, h] of Object.entries(objet(etat.historique)).slice(0, LIMITES.articles)) {
     const a = article({ ...objet(h), id: 'h' });
     const n = nombre(objet(h).n);
-    if (n != null && n > 0 && aDesLettres(a.nom)) historique[texte(k, 100)] = { n, nom: a.nom, cle: a.cle, rayon: a.rayon, ar: a.ar };
+    if (n != null && n > 0) historique[texte(k, 100)] = { n, nom: a.nom, cle: a.cle, rayon: a.rayon, ar: a.ar };
   }
   const memoire = objet(etat.memoire);
   const appris = sansProto({});
   for (const [k, v] of Object.entries(objet(memoire.appris)).slice(0, LIMITES.operations)) appris[texte(k)] = cat(v);
   return {
     version: VERSION_DONNEES,
-    articles: liste(etat.articles, LIMITES.articles).map(article).filter((a) => aDesLettres(a.nom)),
+    articles: liste(etat.articles, LIMITES.articles).map(article),
     historique,
     operations: liste(etat.operations, LIMITES.operations).map(operation).filter(Boolean),
     memoire: {

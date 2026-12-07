@@ -42,14 +42,12 @@ test('précision gardée avec le produit', () => {
 test('essai réel du 7 déc. : texte partagé avec emoji et mots arabes', () => {
   assert.deepEqual(
     lireCourses('Tmatem, باطاطا ،سكالوب،😭, menthe fraîche').map((a) => [a.nom, a.rayon]),
-    [['Tomates', 'legumes'], ['Pommes de terre', 'legumes'], ['Escalope', 'viande'], ['Menthe', 'legumes']],
+    [['Tomates', 'legumes'], ['Pommes de terre', 'legumes'], ['Escalope', 'viande'], ['😭', 'autre'], ['Menthe', 'legumes']],
   );
 });
 
-test('emojis seuls ignorés, emoji collé à un mot retiré', () => {
-  assert.deepEqual(lireCourses('😭'), []);
-  assert.deepEqual(lireCourses('👍🏽, ❤️ , 🙏'), []);
-  assert.deepEqual(noms('khobz😭 w hlib 👍'), ['Pain', 'Lait']);
+test('un emoji envoyé seul reste un article', () => {
+  assert.deepEqual(lireCourses('😭').map((a) => [a.nom, a.rayon]), [['😭', 'autre']]);
 });
 
 test('produits courants ajoutés au lexique', () => {

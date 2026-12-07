@@ -1,5 +1,5 @@
 // Hors ligne : l'appli fonctionne sans réseau une fois ouverte une première fois.
-const CACHE = 'scorpion-v1-3';
+const CACHE = 'scorpion-v1-4';
 const FICHIERS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg',
   'lib/normalize.js', 'lib/lexique.js', 'lib/courses.js', 'lib/operations.js', 'lib/categories.js', 'lib/store.js', 'lib/observateur.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting())));

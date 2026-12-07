@@ -6,7 +6,7 @@ import { CATEGORIES, CATEGORIE, categoriser, apprendre, recategoriser, resumePar
 import { creerStore, exporter, importer, etatVide } from './lib/store.js';
 import { creerObservateur, resumerConstat, texteConstat, rapportRetour, appareilCourt, duree, TYPES_RETOUR, ECRANS, TAILLE_MAX_DESCRIPTION } from './lib/observateur.js';
 
-const VERSION_APPLI = '1.2';
+const VERSION_APPLI = '1.2.1';
 
 function stockageDisponible() {
   try {
