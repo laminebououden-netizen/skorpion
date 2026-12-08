@@ -20,6 +20,17 @@
   par l'adresse `scorpion://partager` ; `MainActivity` ouvre le sélecteur Android (texte limité à 20 000 caractères, Scorpion exclu de la liste).
   Toujours aucune permission, aucune connexion. Tests : `tests/observateur.test.js`.
 
+## Sauvegarde Excel (V1.2.4)
+- **Écriture** : chaque texte est échappé pour le XML (caractères interdits retirés) et enregistré comme texte, jamais comme formule.
+  Un texte qui commence par `=`, `+`, `-`, `@`, tabulation ou retour est précédé d'une apostrophe (injection de formules) ; l'apostrophe est retirée à la relecture.
+- **Relecture** : fichier de 10 Mo au plus, 60 Mo une fois décompressé (protection « bombe zip »), 300 parties, 25 000 lignes et 50 colonnes par feuille.
+  Seules les parties utiles du classeur sont lues ; les formules ne sont jamais calculées (seule la valeur enregistrée compte).
+  Chaque valeur passe ensuite par `migrer()` comme une sauvegarde texte, puis par l'échappement à l'affichage. Confirmation avant de remplacer les données.
+- **APK** : la page parle à Android par une question (`prompt`) que `MainActivity` intercepte seulement pour la page locale et les messages `scorpion:` ;
+  toute autre question est refusée sans être affichée. Le nom de fichier est filtré. Le sélecteur Android (Storage Access Framework) n'accorde l'accès
+  qu'au fichier choisi par l'utilisateur : toujours **aucune permission**. Le fichier enregistré n'est pas chiffré : le garder en lieu sûr.
+- Tests : `tests/xlsx.test.js`.
+
 ## Limites connues de la V1 (à traiter dans le paquet Android)
 - Les données sont stockées **en clair** dans le stockage du navigateur du téléphone. Une autre appli ne peut pas les lire
   (Android isole chaque appli), mais quelqu'un qui a le téléphone déverrouillé en main peut les voir.

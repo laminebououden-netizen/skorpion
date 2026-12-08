@@ -5,9 +5,11 @@ import { lireOperations } from './lib/operations.js';
 import { CATEGORIES, CATEGORIE, motRegleValide, categoriser, apprendre, recategoriser, resumeParCategorie } from './lib/categories.js';
 import { creerStore, exporter, importer, etatVide } from './lib/store.js';
 import { TAILLES, lireTaille, choisirTaille } from './lib/affichage.js';
+import { octetsVersBase64, base64VersOctets, XLSX_TAILLE_MAX } from './lib/xlsx.js';
+import { exporterXlsx, importerXlsx, nomFichierXlsx, CL_TYPE_MIME } from './lib/classeur.js';
 import { creerObservateur, resumerConstat, texteConstat, rapportRetour, appareilCourt, duree, TYPES_RETOUR, ECRANS, TAILLE_MAX_DESCRIPTION } from './lib/observateur.js';
 
-const VERSION_APPLI = '1.2.3';
+const VERSION_APPLI = '1.2.4';
 
 function stockageDisponible() {
   try {
@@ -31,6 +33,7 @@ let confirmerEffacement = false;
 let ecranAvantRetour = 'courses';
 let retour = { type: 'bug', ecran: 'courses', description: '', joindre: true, rapport: null };
 let taille = lireTaille(stockage);
+let xlsxEnAttente = null; // sauvegarde Excel lue, en attente de confirmation avant de remplacer les données
 appliquerTaille();
 setProduitsPerso(etat.produitsPerso);
 reconnaitreListe();
@@ -265,6 +268,22 @@ function carteTaille() {
     </div>`;
 }
 
+function carteExcel() {
+  const attente = xlsxEnAttente
+    ? `<div class="alerte" role="alert" style="margin-top:12px">
+        <p style="margin-top:0">Ce fichier contient ${xlsxEnAttente.articles.length} article(s), ${xlsxEnAttente.operations.length} opération(s) et ${xlsxEnAttente.memoire.regles.length} règle(s).
+        <strong>Il remplacera toutes les données actuelles de Scorpion.</strong></p>
+        <div class="pile"><button class="danger" data-action="xlsx-remplacer">Remplacer mes données</button><button class="second" data-action="xlsx-annuler">Annuler</button></div>
+      </div>`
+    : '';
+  return `<div class="carte">
+      <h2>Fichier Excel</h2>
+      <p class="aide" style="margin-top:0">Enregistrez toutes vos données (liste, opérations, règles) dans un fichier .xlsx qui s’ouvre avec Excel, Google Sheets ou WPS. Vous pourrez le rouvrir ici plus tard, ou sur un autre téléphone.</p>
+      <div class="pile"><button data-action="xlsx-enregistrer">💾 Enregistrer en Excel</button><button class="second" data-action="xlsx-ouvrir">📂 Ouvrir un fichier Excel</button></div>
+      ${attente}
+    </div>`;
+}
+
 function vueReglages() {
   return `${carteTaille()}
     <div class="carte">
@@ -272,6 +291,7 @@ function vueReglages() {
       <p>Scorpion garde tout sur ce téléphone. L’appli n’a aucune connexion vers une banque ni vers un serveur : elle ne peut rien envoyer, même par erreur.</p>
       <p class="aide">${etat.articles.length} article(s) dans la liste · ${etat.operations.length} opération(s) · ${etat.memoire.regles.length} règle(s)</p>
     </div>
+    ${carteExcel()}
     <div class="carte">
       <h2>Sauvegarder ou transférer</h2>
       <p class="aide" style="margin-top:0">Copiez ce texte pour le garder ou l’ouvrir sur un autre téléphone.</p>
@@ -384,6 +404,72 @@ async function copierTexte(t) {
     z.remove();
   }
 }
+
+/* ---------- Fichier Excel ---------- */
+const ANDROID = () => /ScorpionAndroid\//.test(navigator.userAgent);
+
+// Android : la page passe le fichier à l'appli par une question (prompt) interceptée par MainActivity,
+// qui ouvre le sélecteur de fichiers du téléphone. Aucune permission : l'utilisateur choisit l'endroit.
+function enregistrerXlsx() {
+  let octets;
+  try { octets = exporterXlsx(etat, VERSION_APPLI); } catch { toast('Le fichier Excel n’a pas pu être préparé.'); return; }
+  const nom = nomFichierXlsx();
+  obs.evenement('xlsx-enregistre');
+  if (ANDROID()) {
+    if (window.prompt('scorpion:enregistrer:' + nom, octetsVersBase64(octets)) !== 'ok') toast('Enregistrement impossible sur ce téléphone.');
+    return;
+  }
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(new Blob([octets], { type: CL_TYPE_MIME }));
+  lien.download = nom;
+  document.body.append(lien);
+  lien.click();
+  lien.remove();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 10_000);
+  toast(`Fichier ${nom} enregistré dans les téléchargements`);
+}
+
+function ouvrirXlsx() {
+  if (ANDROID()) {
+    if (window.prompt('scorpion:ouvrir', '') !== 'ok') toast('Ouverture impossible sur ce téléphone.');
+    return;
+  }
+  const choix = document.createElement('input');
+  choix.type = 'file';
+  choix.accept = '.xlsx,' + CL_TYPE_MIME;
+  choix.addEventListener('change', () => {
+    const f = choix.files?.[0];
+    if (!f) return;
+    if (f.size > XLSX_TAILLE_MAX) { toast('Fichier trop grand (10 Mo au plus).'); return; }
+    f.arrayBuffer().then((b) => lireFichierXlsx(new Uint8Array(b)), () => toast('Ce fichier n’a pas pu être lu.'));
+  });
+  choix.click();
+}
+
+function lireFichierXlsx(octets) {
+  try {
+    xlsxEnAttente = importerXlsx(octets);
+  } catch (err) {
+    xlsxEnAttente = null;
+    obs.evenement('xlsx-refuse');
+    toast(/^(Ce fichier|Fichier|Classeur)/.test(err?.message) ? err.message : 'Ce fichier n’est pas une sauvegarde Scorpion.');
+    rendre();
+    return;
+  }
+  onglet = 'reglages';
+  rendre();
+  $('[data-action="xlsx-remplacer"]')?.scrollIntoView({ block: 'center' });
+}
+
+// Android : réponses de MainActivity après le sélecteur de fichiers.
+window.scorpionFichierEnregistre = (ok) => toast(ok === true ? 'Fichier Excel enregistré' : 'Enregistrement annulé');
+window.scorpionFichierRecu = (b64) => {
+  if (typeof b64 !== 'string' || !b64) { toast(b64 === '' ? 'Ouverture annulée' : 'Ce fichier n’a pas pu être lu.'); return; }
+  if (b64 === 'trop-grand') { toast('Fichier trop grand (10 Mo au plus).'); return; }
+  let octets;
+  try { octets = base64VersOctets(b64); } catch { toast('Ce fichier n’a pas pu être lu.'); return; }
+  lireFichierXlsx(octets);
+};
 
 // Partager : feuille de partage du téléphone. Le texte part seulement vers l'appli que l'utilisateur choisit.
 async function partagerTexte(t) {
@@ -546,7 +632,16 @@ document.addEventListener('click', async (e) => {
     if (r === 'copie') toast('Partage indisponible ici : rapport copié, collez-le dans un message.');
     return;
   }
-  else if (act === 'copier-export') {
+  else if (act === 'xlsx-enregistrer') { enregistrerXlsx(); return; }
+  else if (act === 'xlsx-ouvrir') { ouvrirXlsx(); return; }
+  else if (act === 'xlsx-annuler') { xlsxEnAttente = null; rendre(); return; }
+  else if (act === 'xlsx-remplacer') {
+    if (!xlsxEnAttente) return;
+    etat = xlsxEnAttente;
+    xlsxEnAttente = null;
+    setProduitsPerso(etat.produitsPerso);
+    toast('Sauvegarde Excel importée');
+  } else if (act === 'copier-export') {
     const t = $('#export');
     t.select();
     try { await navigator.clipboard.writeText(t.value); toast('Sauvegarde copiée'); } catch { document.execCommand('copy'); toast('Sauvegarde copiée'); }

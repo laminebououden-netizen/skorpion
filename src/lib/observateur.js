@@ -19,6 +19,8 @@ export const EVENEMENTS = {
   'import-refuse': 'Sauvegarde refusée (texte qui n’est pas une sauvegarde Scorpion)',
   'import-vide': 'Importer touché sans sauvegarde collée',
   'partage-recu': 'Texte reçu par Partager',
+  'xlsx-enregistre': 'Sauvegarde Excel enregistrée',
+  'xlsx-refuse': 'Fichier Excel refusé (pas une sauvegarde Scorpion ou abîmé)',
   'rapport-prepare': 'Signalement préparé',
 };
 export const TYPES_RETOUR = { bug: 'Dysfonctionnement', idee: 'Proposition' };

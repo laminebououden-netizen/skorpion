@@ -19,9 +19,18 @@ Tout reste sur le téléphone : l'appli n'a aucune connexion réseau (règle `co
 - `src/lib/operations.js` : lecture des opérations collées (historique BaridiMob, SMS de la Poste).
 - `src/lib/categories.js` : catégories, règles intégrées, apprentissage des corrections.
 - `src/lib/store.js` : stockage local, sauvegarde par texte.
+- `src/lib/xlsx.js` : écriture et lecture de classeurs Excel (.xlsx) sans dépendance (zip, décompression, XML).
+- `src/lib/classeur.js` : sauvegarde Scorpion en .xlsx (feuilles Courses, Opérations, Règles, Appris, Historique) et relecture vérifiée.
 - `src/lib/observateur.js` : observateur d'usage (clics, temps par écran, latence, erreurs) et rapport de signalement.
 - `src/lib/affichage.js` : taille du texte (Normale 18 px par défaut, Grande 20 px, Très grande 23 px), gardée sur le téléphone, hors sauvegarde.
 - `src/app.js` : écrans Lqadya, Masrouf, Réglages, Signaler.
+
+## Sauvegarde Excel (V1.2.4)
+- Réglages → **Fichier Excel** : « Enregistrer en Excel » crée `scorpion-AAAA-MM-JJ.xlsx` (une feuille par sorte de données, titres en français) ;
+  « Ouvrir un fichier Excel » le relit et demande confirmation avant de remplacer les données.
+- Le fichier peut être modifié dans Excel, Google Sheets ou WPS (ne pas renommer les feuilles ni les titres de colonnes).
+- APK : le sélecteur de fichiers d'Android (Storage Access Framework) laisse choisir l'endroit (Téléchargements, Drive…), **sans permission**.
+  Navigateur : téléchargement classique et choix de fichier.
 
 ## Observateur d'usage et signalements (V1.1)
 - **Constat d'usage** (Réglages) : visites, temps par écran, nombre d'actions par bouton, temps de réaction (moyenne, max, médiane),

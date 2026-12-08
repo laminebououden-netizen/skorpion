@@ -86,3 +86,5 @@ ul.mesures small { color: var(--doux); }
 button.taille { background: #ebe7da; color: var(--texte); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
 button.taille span { font-weight: 700; font-size: 1.35em; }
 button.taille.choisie { background: var(--accent); color: #fff; box-shadow: 0 0 0 3px var(--accent2); }
+.alerte { border: 2px solid var(--rouge); border-radius: 12px; padding: 12px; background: #fff5f5; }
+.pile { display: grid; gap: 8px; } .pile button { width: 100%; }
