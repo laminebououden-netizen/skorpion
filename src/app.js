@@ -4,9 +4,10 @@ import { RAYONS } from './lib/lexique.js';
 import { lireOperations } from './lib/operations.js';
 import { CATEGORIES, CATEGORIE, motRegleValide, categoriser, apprendre, recategoriser, resumeParCategorie } from './lib/categories.js';
 import { creerStore, exporter, importer, etatVide } from './lib/store.js';
+import { TAILLES, lireTaille, choisirTaille } from './lib/affichage.js';
 import { creerObservateur, resumerConstat, texteConstat, rapportRetour, appareilCourt, duree, TYPES_RETOUR, ECRANS, TAILLE_MAX_DESCRIPTION } from './lib/observateur.js';
 
-const VERSION_APPLI = '1.2.2';
+const VERSION_APPLI = '1.2.3';
 
 function stockageDisponible() {
   try {
@@ -29,8 +30,15 @@ let partage = lirePartage();
 let confirmerEffacement = false;
 let ecranAvantRetour = 'courses';
 let retour = { type: 'bug', ecran: 'courses', description: '', joindre: true, rapport: null };
+let taille = lireTaille(stockage);
+appliquerTaille();
 setProduitsPerso(etat.produitsPerso);
 reconnaitreListe();
+
+// Taille du texte : toute l'appli suit la taille de base posée sur <html>.
+function appliquerTaille() {
+  document.documentElement.dataset.taille = taille;
+}
 
 // Après un ajout au lexique, les articles déjà notés sans rayon sont reconnus à leur tour.
 function reconnaitreListe() {
@@ -247,8 +255,18 @@ function vueDepenses() {
 
 /* ---------- Réglages ---------- */
 
-function vueReglages() {
+function carteTaille() {
+  const boutons = Object.entries(TAILLES).map(([id, t]) => `<button class="taille ${id === taille ? 'choisie' : ''}" data-action="taille" data-taille="${id}" aria-pressed="${id === taille}" style="font-size:${t.px}px"><span aria-hidden="true">Aa</span>${esc(t.nom)}</button>`).join('');
   return `
+    <div class="carte">
+      <h2>Taille du texte</h2>
+      <div class="tailles" role="group" aria-label="Taille du texte">${boutons}</div>
+      <p class="aide">Pour lire sans lunettes. Le choix est gardé sur ce téléphone et s’applique à toute l’appli.</p>
+    </div>`;
+}
+
+function vueReglages() {
+  return `${carteTaille()}
     <div class="carte">
       <h2>Confidentialité</h2>
       <p>Scorpion garde tout sur ce téléphone. L’appli n’a aucune connexion vers une banque ni vers un serveur : elle ne peut rien envoyer, même par erreur.</p>
@@ -534,8 +552,15 @@ document.addEventListener('click', async (e) => {
     try { await navigator.clipboard.writeText(t.value); toast('Sauvegarde copiée'); } catch { document.execCommand('copy'); toast('Sauvegarde copiée'); }
     return;
   } else if (act === 'importer') {
+    const texte = $('#import').value;
+    if (!texte.trim()) {
+      toast('Collez d’abord une sauvegarde dans le cadre au-dessus du bouton Importer.');
+      obs.evenement('import-vide');
+      $('#import').focus();
+      return;
+    }
     try {
-      etat = importer($('#import').value);
+      etat = importer(texte);
       setProduitsPerso(etat.produitsPerso);
       toast('Sauvegarde importée');
     } catch (err) {
@@ -543,6 +568,12 @@ document.addEventListener('click', async (e) => {
       obs.evenement('import-refuse');
       return;
     }
+  } else if (act === 'taille') {
+    taille = choisirTaille(stockage, b.dataset.taille);
+    appliquerTaille();
+    rendre();
+    toast(`Taille du texte : ${TAILLES[taille].nom}`);
+    return;
   } else if (act === 'effacer') {
     if (!confirmerEffacement) { confirmerEffacement = true; rendre(); return; }
     etat = etatVide();

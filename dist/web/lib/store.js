@@ -111,11 +111,14 @@ export const TAILLE_MAX_COLLAGE = 5_000_000; // 5 Mo : au-delà, on refuse (prot
 
 export function importer(contenu) {
   if (typeof contenu !== 'string' || contenu.length > TAILLE_MAX_COLLAGE) throw new Error('Sauvegarde trop grande.');
-  let d;
-  try {
-    d = JSON.parse(contenu);
-  } catch {
-    throw new Error('Ce texte n’est pas une sauvegarde Scorpion.');
+  // Tolère un caractère invisible en tête (BOM) et un texte autour de la sauvegarde
+  // (message transféré par WhatsApp ou par e-mail, avec une phrase avant ou après).
+  const texte = contenu.trim(); // trim retire aussi le BOM
+  const debut = texte.indexOf('{'), fin = texte.lastIndexOf('}');
+  let d = null;
+  for (const essai of [texte, debut >= 0 && fin > debut ? texte.slice(debut, fin + 1) : null]) {
+    if (essai == null) continue;
+    try { d = JSON.parse(essai); break; } catch { /* essai suivant */ }
   }
   if (!d || d.app !== 'scorpion') throw new Error('Ce texte n’est pas une sauvegarde Scorpion.');
   return migrer(d);

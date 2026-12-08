@@ -20,6 +20,7 @@ Tout reste sur le téléphone : l'appli n'a aucune connexion réseau (règle `co
 - `src/lib/categories.js` : catégories, règles intégrées, apprentissage des corrections.
 - `src/lib/store.js` : stockage local, sauvegarde par texte.
 - `src/lib/observateur.js` : observateur d'usage (clics, temps par écran, latence, erreurs) et rapport de signalement.
+- `src/lib/affichage.js` : taille du texte (Normale 18 px par défaut, Grande 20 px, Très grande 23 px), gardée sur le téléphone, hors sauvegarde.
 - `src/app.js` : écrans Lqadya, Masrouf, Réglages, Signaler.
 
 ## Observateur d'usage et signalements (V1.1)

@@ -16,7 +16,8 @@ export const EVENEMENTS = {
   'ops-sans-date': 'Passage d’opération sans date reconnue',
   'ops-sans-montant': 'Passage d’opération sans montant reconnu',
   'regle-refusee': 'Règle refusée (nombre ou montant au lieu d’un nom)',
-  'import-refuse': 'Sauvegarde refusée',
+  'import-refuse': 'Sauvegarde refusée (texte qui n’est pas une sauvegarde Scorpion)',
+  'import-vide': 'Importer touché sans sauvegarde collée',
   'partage-recu': 'Texte reçu par Partager',
   'rapport-prepare': 'Signalement préparé',
 };

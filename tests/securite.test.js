@@ -73,3 +73,12 @@ test('règles : nombres et montants refusés, et purgés des anciennes données'
   const e = migrer({ memoire: { regles: [{ mot: '10000', cat: 'entrees' }, { mot: '132', cat: 'courses' }, { mot: 'Djezzy', cat: 'telephone' }] } });
   assert.deepEqual(e.memoire.regles.map((r) => r.mot), ['Djezzy']);
 });
+
+test('une sauvegarde reçue avec du texte autour (message transféré) est acceptée', () => {
+  const s = exporter(etatVide());
+  assert.equal(importer('﻿' + s).version, 1);
+  assert.equal(importer('Ma sauvegarde Scorpion :\n' + s + '\nEnvoyé depuis mon téléphone').version, 1);
+  assert.equal(importer('  \n' + s + '\n  ').version, 1);
+  assert.throws(() => importer(''), /sauvegarde Scorpion/);
+  assert.throws(() => importer('voici { pas du json }'), /sauvegarde Scorpion/);
+});

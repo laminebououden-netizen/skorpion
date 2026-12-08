@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
     private WebView vue;
     private String partageEnAttente;
     private boolean pagePrete;
-    static final String VERSION = "1.2.2";
+    static final String VERSION = "1.2.3";
     static final String PARTAGER = "scorpion://partager?t=";
 
     @Override

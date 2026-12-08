@@ -1,10 +1,13 @@
 :root {
   --fond: #f6f4ee; --carte: #fff; --texte: #1d2420; --doux: #5f6b64; --ligne: #e3e0d6;
   --accent: #1f3d2b; --accent2: #c8a24a; --rouge: #b42318; --vert: #1e7a46;
-  --rayon: 14px; font-size: 16px;
+  --rayon: 14px; font-size: 18px;
 }
+/* Taille du texte choisie dans Réglages (Normale = 18 px, par défaut) */
+:root[data-taille="grande"] { font-size: 20px; }
+:root[data-taille="tres-grande"] { font-size: 23px; }
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif; background: var(--fond); color: var(--texte); padding-bottom: 80px; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif; background: var(--fond); color: var(--texte); padding-bottom: 5.5rem; }
 .haut { position: sticky; top: 0; z-index: 5; background: var(--accent); color: #fff; padding: 12px 16px calc(10px); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .marque { font-weight: 700; font-size: 1.2rem; letter-spacing: .3px; }
 .prive { font-size: .75rem; opacity: .9; text-align: right; }
@@ -28,7 +31,7 @@ ul.liste { list-style: none; margin: 0; padding: 0; }
 ul.liste li { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--ligne); }
 ul.liste li:last-child { border-bottom: 0; }
 ul.liste li.pris .nom { text-decoration: line-through; color: var(--doux); }
-.case { width: 26px; height: 26px; flex: 0 0 26px; accent-color: var(--accent); }
+.case { width: 1.5rem; height: 1.5rem; flex: 0 0 1.5rem; accent-color: var(--accent); }
 .nom { flex: 1; min-width: 0; }
 .nom small { display: block; color: var(--doux); font-size: .8rem; }
 .qte { background: #f1ead3; border-radius: 8px; padding: 2px 8px; font-size: .85rem; white-space: nowrap; }
@@ -56,10 +59,10 @@ ul.liste li.pris .nom { text-decoration: line-through; color: var(--doux); }
 .bandeau p { margin: 0 0 8px; overflow-wrap: anywhere; }
 details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .onglets { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--ligne); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
-.onglets button { flex: 1; background: none; color: var(--doux); border-radius: 0; display: flex; flex-direction: column; align-items: center; font-size: .8rem; padding: 6px 0 8px; min-height: 58px; }
+.onglets button { flex: 1; background: none; color: var(--doux); border-radius: 0; display: flex; flex-direction: column; align-items: center; font-size: .8rem; padding: 6px 0 8px; min-height: 3.4rem; }
 .onglets button span { font-size: 1.3rem; }
 .onglets button[aria-selected="true"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 3px 0 var(--accent); }
-#toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(20px); background: #1d2420; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; z-index: 10; font-size: .9rem; }
+#toast { position: fixed; left: 50%; bottom: 5.8rem; transform: translateX(-50%) translateY(20px); background: #1d2420; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; z-index: 10; font-size: .9rem; }
 #toast.vu { opacity: 1; transform: translateX(-50%); }
 [dir="auto"] { unicode-bidi: plaintext; }
 .droite { display: flex; align-items: center; gap: 8px; }
@@ -75,3 +78,11 @@ ul.mesures li { display: flex; justify-content: space-between; gap: 10px; paddin
 ul.mesures li span:last-child { color: var(--doux); white-space: nowrap; }
 ul.mesures small { color: var(--doux); }
 @media (max-width: 380px) { .prive { display: none; } }
+/* Grand texte : le bandeau du haut garde l'essentiel, les cartes respirent moins sur les côtés */
+:root[data-taille="grande"] .prive, :root[data-taille="tres-grande"] .prive { display: none; }
+:root[data-taille="tres-grande"] main { padding: 10px 8px; }
+:root[data-taille="tres-grande"] .carte { padding: 12px 10px; }
+.tailles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+button.taille { background: #ebe7da; color: var(--texte); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+button.taille span { font-weight: 700; font-size: 1.35em; }
+button.taille.choisie { background: var(--accent); color: #fff; box-shadow: 0 0 0 3px var(--accent2); }
