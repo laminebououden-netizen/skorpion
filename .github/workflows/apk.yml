@@ -13,12 +13,24 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm test
+      - name: Vérifier les secrets de signature
+        env:
+          KEYSTORE_B64: ${{ secrets.SCORPION_KEYSTORE_B64 }}
+          SCORPION_KEYSTORE_MDP: ${{ secrets.SCORPION_KEYSTORE_MDP }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$SCORPION_KEYSTORE_MDP" ]; then
+            echo "::error::Secrets SCORPION_KEYSTORE_B64 et SCORPION_KEYSTORE_MDP absents (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
       - name: Fabriquer et signer l'APK
         env:
           KEYSTORE_B64: ${{ secrets.SCORPION_KEYSTORE_B64 }}
           SCORPION_KEYSTORE_MDP: ${{ secrets.SCORPION_KEYSTORE_MDP }}
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/scorpion.p12"
-          SCORPION_KEYSTORE="$RUNNER_TEMP/scorpion.p12" VCODE="${{ github.run_number }}" ./android/fabriquer-apk.sh
+          # Le numéro de version (VCODE/VNAME) vient de android/fabriquer-apk.sh,
+          # pour qu'une mise à jour s'installe toujours par-dessus l'ancienne.
+          SCORPION_KEYSTORE="$RUNNER_TEMP/scorpion.p12" bash android/fabriquer-apk.sh
+          rm -f "$RUNNER_TEMP/scorpion.p12"
       - uses: actions/upload-artifact@v4
         with: { name: scorpion-apk, path: dist/*.apk }

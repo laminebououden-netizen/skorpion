@@ -1,1 +1,8 @@
 node_modules/
+# APK : publiés à part (Releases), jamais dans le dépôt
+dist/*.apk
+# Clé de signature : ne jamais la mettre dans le dépôt
+*.p12
+*.jks
+*.keystore
+mot-de-passe*.txt
