@@ -12,7 +12,7 @@ rmSync(join(dist, 'web'), { recursive: true, force: true }); // les APK déjà f
 mkdirSync(dist, { recursive: true });
 cpSync(src, join(dist, 'web'), { recursive: true });
 
-const ordre = ['lib/normalize.js', 'lib/lexique.js', 'lib/operations.js', 'lib/courses.js', 'lib/categories.js', 'lib/store.js', 'lib/observateur.js', 'lib/affichage.js', 'app.js'];
+const ordre = ['lib/normalize.js', 'lib/lexique.js', 'lib/operations.js', 'lib/courses.js', 'lib/categories.js', 'lib/store.js', 'lib/xlsx.js', 'lib/classeur.js', 'lib/observateur.js', 'lib/affichage.js', 'app.js'];
 const js = ordre
   .map((f) => `// ---- ${f}\n` + readFileSync(join(src, f), 'utf8')
     .replace(/^import .* from '.*';\n/gm, '')
